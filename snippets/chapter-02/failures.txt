@@ -1,0 +1,21 @@
+Running tests...
+
+shop.inventory:
+  ✗ a reservation over the stock is refused as out of stock
+    expect held is Ok(_)
+  held was {"tag":"Err","error":{"tag":"Insufficient"}}
+  at tests/shop/stock.bynk:9:9
+  ✗ a sku typed by hand has no stock until it is restocked
+    Sku.of("WDG-42")?
+  the operand was Err: {"field":"Sku","message":"must match /[A-Z]{3}-[0-9]{4}/","rule":{"tag":"Matches","pattern":"[A-Z]{3}-[0-9]{4}"},"value":"WDG-42"}
+  at tests/shop/stock.bynk:13:12
+  ✗ a record with negative stock cannot be committed onwards
+    expect Inventory(skuFrom("TST-0015")).restock(1) violates available_non_negative
+  the call returned without faulting
+  at tests/shop/stock.bynk:20:9
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+2 passed, 3 failed.

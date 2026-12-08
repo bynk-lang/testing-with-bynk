@@ -1,5 +1,5 @@
 # Transcripts the chapters quote from running code.
-# Columns (tab-separated): <transcript under snippets/>	<test|http|emit|plan>	<project under snippets/>
+# Columns (tab-separated): <transcript under snippets/>	<test|test-fail|http|emit|plan>	<project under snippets/>
 # and, for emit only: 	<target>	<path under out/>[	<from>[	<to>]]
 #
 # test: the `bynk test .` output of the project, from its `Running tests...`
@@ -8,6 +8,8 @@
 # begin and end the part quoted. Quote a part when the rest of the run is not
 # stable: at 0.915.0 a system suite's log lines can land on either side of the
 # result they belong to (bynk-lang/bynk#5219).
+# test-fail: the same, for a run that is meant to fail, so a chapter can print a
+# failure report. The project must build and `bynk test` must exit 1.
 # http: `curl` requests against `bynk dev` serving the project, each followed by
 # the status and body it answers with (the status alone for an empty body). A body may wrap onto indented
 # continuation lines; the gate strips each one's indentation and joins them with
@@ -30,3 +32,5 @@
 # joined back with one space. No Cloudflare calls are made.
 # scripts/check-book-plans.sh runs it on a copy and diffs.
 chapter-03/test-run.txt	test	shop	shop.payments:	  ✓ contract fakeCharge
+chapter-01/failures.txt	test-fail	chapter-01/broken
+chapter-02/failures.txt	test-fail	chapter-02/broken

@@ -15,6 +15,11 @@
 # A row may name the first and last lines of the part it quotes, so a chapter
 # can quote one suite of a larger run.
 #
+# A chapter that shows a failure report quotes a run that is meant to fail
+# (kind `test-fail`). That project must build, `bynk test` must exit 1 with at
+# least one failed case, and the run must match its transcript, so the report
+# the page prints is the one the pinned release writes.
+#
 # A project whose adapter binding is TypeScript can also test the binding as
 # TypeScript, in tests/bindings/*.test.cjs, against the out/out-js/ build that
 # `bynk test` leaves behind. Those run with `node --test` after the suite
@@ -44,7 +49,14 @@ printf 'Running snippet tests with %s\n\n' "$("$BYNK" --version 2>/dev/null || p
 # the optional first and last lines of the part quoted, tab-separated.
 transcripts_of() {
   awk -F'\t' -v p="$1" \
-    '$0 !~ /^[[:space:]]*(#|$)/ && $2 == "test" && $3 == p { print $1 "\t" $4 "\t" $5 }' \
+    '$0 !~ /^[[:space:]]*(#|$)/ && ($2 == "test" || $2 == "test-fail") && $3 == p { print $1 "\t" $4 "\t" $5 }' \
+    "$TRANSCRIPTS"
+}
+
+# Whether the project's quoted run is one that is meant to fail.
+meant_to_fail() {
+  awk -F'\t' -v p="$1" \
+    '$0 !~ /^[[:space:]]*(#|$)/ && $2 == "test-fail" && $3 == p { found = 1 } END { exit !found }' \
     "$TRANSCRIPTS"
 }
 
@@ -99,7 +111,15 @@ while IFS= read -r toml; do
   summary="$(printf '%s\n' "$run" | grep -E '^[0-9]+ passed, [0-9]+ failed\.$' | tail -n 1)"
 
   problem=""
-  if [ "$rc" -ne 0 ]; then
+  if meant_to_fail "$rel"; then
+    if [ -z "$summary" ]; then
+      problem="no test summary in the output (a run meant to fail must still build)"
+    elif printf '%s' "$summary" | grep -q ' 0 failed\.$'; then
+      problem="every case passed, but its quoted run is meant to fail"
+    elif [ "$rc" -ne 1 ]; then
+      problem="bynk test exited $rc, not 1"
+    fi
+  elif [ "$rc" -ne 0 ]; then
     problem="bynk test exited $rc"
   elif [ -z "$summary" ]; then
     problem="no test summary in the output"
@@ -143,7 +163,7 @@ done < <(find "$SNIPPETS" -name bynk.toml | sort)
 # A `test` row for a project this loop never ran is checking nothing.
 while IFS=$'\t' read -r t k p _; do
   case "$t" in '' | \#*) continue ;; esac
-  [ "$k" = test ] || continue
+  case "$k" in test | test-fail) ;; *) continue ;; esac
   if ! printf '%s' "$seen" | grep -qxF "$p"; then
     printf 'FAIL    %-42s %s\n' "$t" "TRANSCRIPTS.tsv names $p, which has no tests/ to run"
     fail=1
