@@ -1,7 +1,6 @@
 # Source map
 
-Where each chapter's code lives. Nothing is drafted yet; this records the
-convention to follow.
+Where each chapter's code lives, and the convention to follow.
 
 ## Convention (proposed)
 
@@ -24,7 +23,7 @@ convention to follow.
 | -- | -- | -- | -- |
 | 1 | | | reference/testing; concepts/testing/philosophy |
 | 2 | | | |
-| 3 | | | |
+| 3 | `chapter-03/shop` (the shop, unchanged), `restates` (the shop plus a property restating `fakeCharge`'s contract; checks clean at 0.915.0 because of bynk-lang/bynk#5213, so expect it to become a `fail` row when that is fixed), `conventional.test.ts` (not gated); transcript `test-run.txt` | e731d4c | concepts/testing/philosophy; reference/testing (contracts, transitions, history properties); reference/agent-invariants; diagnostics/bynk.contract.restated_by_test |
 | 4 | | | |
 | 5 | | | |
 | 6 | | | |

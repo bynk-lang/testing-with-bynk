@@ -1,0 +1,11 @@
+suite shop.payments
+
+// The fake processor's rule, as a fast-check user would write it.
+// It restates `fakeCharge`'s `declines_over_the_limit`, which the
+// runner already attacks as `contract fakeCharge`.
+
+property "the fake declines only over the limit" {
+	for all reference: String, cents: Cents {
+		expect fakeCharge(reference, cents) is Err(_) implies cents > 100000
+	}
+}

@@ -18,8 +18,8 @@ It sits beside two other works, and is neither:
 The online [Bynk Book](https://bynk-lang.org/book/) keeps the testing
 reference; this links there for exact syntax.
 
-The title is provisional. **The book is at the planning stage**: the outline is
-set and no chapter is drafted. Read [`notes/brief.md`](notes/brief.md) for the
+The title is provisional. **The book is being drafted**: the outline is set,
+and chapter 3, the book's map, is drafted first. Read [`notes/brief.md`](notes/brief.md) for the
 reader, scope and principles, [`notes/outline.md`](notes/outline.md) for the
 chapters, and [`notes/source-map.md`](notes/source-map.md) for where each
 chapter's code lives.

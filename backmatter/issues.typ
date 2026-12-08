@@ -2,11 +2,33 @@
 
 // Every bynk-lang/bynk issue the chapters cite, and its state when this
 // draft was made. scripts/check-book-issues.sh keeps the list in step with
-// the chapters; check each state with `gh issue view N -R bynk-lang/bynk`.
+// the chapters; check each state with `gh api repos/bynk-lang/bynk/issues/N`.
 
 = Appendix: Issues cited <issues-cited>
 
 Where Bynk doesn't yet do what a chapter needs, the chapter says so where it
-matters, with the issue in `bynk-lang/bynk` that tracks it. At
-#book-meta.bynk-version no chapter has been drafted, so none is cited yet. Each
-cited issue is listed here, one row to an issue.
+matters, with the issue in `bynk-lang/bynk` that tracks it. Each is listed
+here, one row to an issue, with its state at #book-meta.bynk-version on
+8 December 2026. Most were found while writing this book, which is drafted
+before Bynk 1.0 partly so that they can be fixed first.
+
+#figure(
+  block(width: 100%)[
+    #set text(size: 8.7pt, hyphenate: false)
+    #set par(justify: false, leading: 0.6em, first-line-indent: 0pt)
+    #table(
+      columns: (0.5fr, 2.6fr, 0.6fr, 0.5fr),
+      inset: (x: 0.55em, y: 0.52em),
+      stroke: (x, y) => if y == 0 { (bottom: 0.8pt + rgb("#4b44d6")) } else { none },
+      table.header(
+        text(weight: "semibold")[Issue],
+        text(weight: "semibold")[What it tracks],
+        text(weight: "semibold")[Chapters],
+        text(weight: "semibold")[State],
+      ),
+      [5213], [`bynk.contract.restated_by_test` never fires for a `property`, for a clause written with `is`, or for a call made inside the `expect`.], [3], [Open],
+      [5214], [The runner doesn't attack a contract on a function that takes a record, and the run doesn't say so.], [3], [Open],
+    )
+  ],
+  caption: [Issues cited, and their state when the draft was checked.],
+)
