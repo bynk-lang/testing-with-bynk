@@ -1,15 +1,5 @@
-#import "../template.typ": code-listing, compiler-message, lead-in
+#import "../template.typ": code-listing, compiler-message, lead-in, source-between
 #import "../metadata.typ": book-meta
-
-// Lines from..to of a snippet file (`from` counted from 0, `to` exclusive),
-// without the leading tabs they all share, so an excerpt from inside an agent
-// isn't printed far to the right.
-#let source-lines(path, from, to) = {
-  let lines = read(path).split("\n").slice(from, to)
-  let depth(l) = l.len() - l.trim("\t", at: start).len()
-  let shared = calc.min(..lines.filter(l => l.trim() != "").map(depth))
-  lines.map(l => if l.trim() == "" { l } else { l.slice(shared) }).join("\n")
-}
 
 #let shop = "../snippets/shop/"
 
@@ -116,7 +106,9 @@ an `ensures` says.
 
 #code-listing(
   [`total`, with its contract],
-  source-lines(shop + "src/shop/orders.bynk", 79, 85),
+  source-between(
+    read(shop + "src/shop/orders.bynk"), "fn total(line: OrderLine) -> Result[Cents, OrderError]",
+  ),
   lang: "bynk",
 )
 
@@ -138,7 +130,9 @@ The fake processor in `shop.payments` is contracted in the same way:
 
 #code-listing(
   [`fakeCharge`, with its contract],
-  source-lines(shop + "src/shop/payments.bynk", 64, 72),
+  source-between(
+    read(shop + "src/shop/payments.bynk"), "fn fakeCharge(reference: String, cents: Int) -> Result[String, PayError]",
+  ),
   lang: "bynk",
 )
 
@@ -172,7 +166,9 @@ In `tests/shop/orders.bynk`:
 
 #code-listing(
   [A claim relating two calls],
-  source-lines(shop + "tests/shop/orders.bynk", 240, 246),
+  source-between(
+    read(shop + "tests/shop/orders.bynk"), "property \"a smaller order is accepted whenever a larger one is\"",
+  ),
   lang: "bynk",
 )
 
@@ -195,7 +191,9 @@ So it sits on the agent, in `shop.inventory`:
 
 #code-listing(
   [The stock's invariant],
-  source-lines(shop + "src/shop/inventory.bynk", 58, 68),
+  source-between(
+    read(shop + "src/shop/inventory.bynk"), "agent Inventory", last: "\t\tavailable >= 0",
+  ),
   lang: "bynk",
 )
 
@@ -218,7 +216,9 @@ On the `Order` agent, in `shop.orders`:
 
 #code-listing(
   [The order's transitions],
-  source-lines(shop + "src/shop/orders.bynk", 103, 115),
+  source-between(
+    read(shop + "src/shop/orders.bynk"), "agent Order", last: "\t\told.status is Cancelled implies new.status is Cancelled",
+  ),
   lang: "bynk",
 )
 
@@ -240,7 +240,9 @@ In `tests/shop/inventory.bynk`:
 
 #code-listing(
   [A claim over every run],
-  source-lines(shop + "tests/shop/inventory.bynk", 182, 187),
+  source-between(
+    read(shop + "tests/shop/inventory.bynk"), "property \"only a reservation takes stock out of what is available\"",
+  ),
   lang: "bynk",
 )
 
@@ -268,7 +270,9 @@ In `tests/shop/orders.bynk`:
 
 #code-listing(
   [A scenario],
-  source-lines(shop + "tests/shop/orders.bynk", 172, 181),
+  source-between(
+    read(shop + "tests/shop/orders.bynk"), "case \"a hold the sweeper released rejects the order rather than oversell\"",
+  ),
   lang: "bynk",
 )
 

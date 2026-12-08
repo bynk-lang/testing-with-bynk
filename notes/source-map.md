@@ -18,6 +18,12 @@ Where each chapter's code lives, and the convention to follow.
   `SHOP-COMMIT`, copy any changed file into the variants that share it, and
   re-run the gates. `scripts/check-book-shop.sh` fails until the copies agree
   with the shop and with each other.
+- **Quote by text, not by line.** A chapter quotes part of a shop file with
+  `source-between(read(path), first, last: "}", nth: 1)` from `template.typ`:
+  from the line that begins with `first` (a case's or function's opening line)
+  through the next top-level `}`. A change elsewhere in the file can't move the
+  excerpt, and a renamed or deleted case stops the build instead of quoting
+  the wrong lines.
 - **Snippet copies go in their own pull request.** The review bot skips a pull
   request over 5,000 lines, so a chapter's new variants and a shop move land
   before the chapter that quotes them.

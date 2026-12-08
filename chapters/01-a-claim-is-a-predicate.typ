@@ -1,14 +1,5 @@
-#import "../template.typ": code-listing, compiler-message, lead-in
+#import "../template.typ": code-listing, compiler-message, lead-in, source-between
 #import "../metadata.typ": book-meta
-
-// Lines from..to of a snippet file (`from` counted from 0, `to` exclusive),
-// without the leading tabs they all share.
-#let source-lines(path, from, to) = {
-  let lines = read(path).split("\n").slice(from, to)
-  let depth(l) = l.len() - l.trim("\t", at: start).len()
-  let shared = calc.min(..lines.filter(l => l.trim() != "").map(depth))
-  lines.map(l => if l.trim() == "" { l } else { l.slice(shared) }).join("\n")
-}
 
 #let shop = "../snippets/shop/"
 
@@ -56,7 +47,9 @@ Claims like these about the shop's stock, from `tests/shop/inventory.bynk`:
 
 #code-listing(
   [The start of the inventory suite],
-  source-lines(shop + "tests/shop/inventory.bynk", 0, 24),
+  source-between(
+    read(shop + "tests/shop/inventory.bynk"), "suite shop.inventory", nth: 2,
+  ),
   lang: "bynk",
 )
 
@@ -226,7 +219,9 @@ The orders suite has one, used by every case that places an order:
 
 #code-listing(
   [A helper that builds, from `tests/shop/orders.bynk`],
-  source-lines(shop + "tests/shop/orders.bynk", 126, 133),
+  source-between(
+    read(shop + "tests/shop/orders.bynk"), "fn widgets() -> OrderLine",
+  ),
   lang: "bynk",
 )
 

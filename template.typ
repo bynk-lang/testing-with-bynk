@@ -586,3 +586,28 @@
     }
   ]
 }
+
+// Part of a snippet, found by its text rather than by line number, so a change
+// to the file above the excerpt can't silently move it. `source` is the file's
+// text (read it in the chapter, since `read` resolves paths from the file that
+// calls it). The excerpt runs from the one line that begins with `first`
+// (leading tabs ignored) through the `nth` line after it that begins with
+// `last` (tabs counted, so the default `"}"` is the end of a top-level block).
+// Leading tabs that every line shares are removed. A `first` that matches no
+// line, or more than one, stops the build.
+#let source-between(source, first, last: "}", nth: 1) = {
+  let lines = source.split("\n")
+  let starts = range(lines.len()).filter(i => lines.at(i).trim("\t", at: start).starts-with(first))
+  if starts.len() != 1 {
+    panic("source-between: " + str(starts.len()) + " lines begin with " + repr(first))
+  }
+  let from = starts.first()
+  let ends = range(from + 1, lines.len()).filter(i => lines.at(i).starts-with(last))
+  if ends.len() < nth {
+    panic("source-between: no line " + str(nth) + " beginning with " + repr(last) + " after " + repr(first))
+  }
+  let excerpt = lines.slice(from, ends.at(nth - 1) + 1)
+  let depth(l) = l.len() - l.trim("\t", at: start).len()
+  let shared = calc.min(..excerpt.filter(l => l.trim() != "").map(depth))
+  excerpt.map(l => if l.trim() == "" { l } else { l.slice(shared) }).join("\n")
+}
