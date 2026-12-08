@@ -70,9 +70,8 @@ bring it to twelve if a shorter book is wanted.
   chapter 5.
 - **The returns desk.** Browser-facing entry points (forms, multipart, signed
   cookies, `Oidc`, WebSockets, assets) live in a companion project,
-  `snippets/returns-desk/` (context `shop.returns`), in this repository. It is
-  built after 0.915.0 is published and the shop is updated. It folds into the
-  shop as a storefront in 1.x.
+  `snippets/returns-desk/` (context `shop.returns`), in this repository, built
+  against 0.915.0. It folds into the shop as a storefront in 1.x.
 - **Guide ch. 11 stays as it is.** It is sufficient for its own reader; it
   gains only a pointer to this book.
 
@@ -86,8 +85,8 @@ is a reason to draft now, not to wait.
 - Every listing is a snippet project under `snippets/`, held by the gates in
   the README.
 - The book pins one Bynk release (`BYNK_VERSION` and `metadata.typ`'s
-  `bynk-version`) and prints it. Until 0.915.0 is published the pin is
-  0.909.1, the latest release; the canary's bump pull request moves it.
+  `bynk-version`) and prints it: 0.915.0, the release it is drafted
+  against. The canary's bump pull request moves it.
 - The org canary re-runs the gates against every new release and opens a
   `canary` issue when a chapter stops being true. Expect Parts III to V to be
   flagged most: testing is one of the most active areas of the compiler.

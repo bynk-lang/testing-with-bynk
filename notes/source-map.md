@@ -33,6 +33,6 @@ convention to follow.
 | 9 | | | |
 | 10 | | | |
 | 11 | | | |
-| 12 | `returns-desk` (placeholder) | | |
+| 12 | `returns-desk` | f1cf353 (`shop.values` only) | reference/http (forms, multipart, streamed bodies, cookies); reference/actors; reference/websocket; reference/assets; reference/testing |
 | 13 | | | |
 | 14 | | | |

@@ -1,0 +1,402 @@
+context shop.returns
+
+uses shop.values
+uses bynk.html
+consumes bynk { Clock, File }
+consumes bynk.cloudflare { R2 }
+
+---
+Photos of damaged items, one object per return, keyed by order and sku.
+---
+capability Photos = R2
+
+---
+Who is asking: the `sub` of the shop's token, or of the session cookie made
+from it.
+---
+type CustomerId = String where NonEmpty
+
+---
+A member of staff, as the identity provider names them.
+---
+type StaffId = String where NonEmpty
+
+---
+A customer of the shop, holding the same bearer token `shop.orders` reads.
+Only `POST /session` takes it: it swaps the token for a browser session.
+---
+actor Shopper { auth = Bearer(secret = "AUTH_JWT_SECRET"), identity = CustomerId }
+
+---
+A customer in a browser, signed in by the session cookie `POST /session`
+issues. The cookie is signed, not encrypted, and lasts an hour.
+---
+actor Customer {
+	auth = SignedCookie(
+		secret = "RETURNS_SESSION_KEY",
+		ttl = 1.hour
+	),
+	identity = CustomerId
+}
+
+---
+Staff sign in with the shop's identity provider. There is no secret here:
+the provider's published keys are the trust root.
+---
+actor Staff {
+	auth = Oidc(
+		issuer = "https://id.shop.example",
+		audience = "returns-desk",
+		jwks = "https://id.shop.example/.well-known/jwks.json"
+	),
+	identity = StaffId
+}
+
+---
+Why the customer is sending the item back, in their words.
+---
+type Reason = String where NonEmpty && MaxLength(500)
+
+---
+What the returns form posts. Every field is checked when the form is read,
+so an empty sku or reason is a `400` before any handler runs.
+---
+type ReturnForm = {
+	orderId: OrderId,
+	sku: Sku,
+	reason: Reason,
+}
+
+---
+What the photo form posts: which return, and the picture.
+---
+type PhotoForm = {
+	orderId: OrderId,
+	sku: Sku,
+	photo: File,
+}
+
+---
+The one request header the streamed upload needs: R2 must know the size of
+a stream before it is written.
+---
+type UploadHeaders = {
+	@name("content-length") length: Int,
+}
+
+---
+Where a return is in its life. A return is `Requested` once; staff then
+approve or refuse it, and either is final.
+---
+type Status = enum { Unrequested, Requested, Approved, Refused }
+
+---
+Why a return refused to move: it was already asked for, it is someone else's,
+or it is not waiting on a decision.
+---
+type ReturnError = enum { AlreadyRequested, NotYours, NotRequested }
+
+---
+A return as its agent holds it. `photo` is the key of its picture in
+`Photos`, once one has been sent.
+---
+type Snapshot = {
+	status: Status,
+	owner: String,
+	reason: String,
+	photo: Option[String],
+}
+
+---
+One return, keyed by the order line it sends back, so the same line cannot
+be returned twice. Like `shop.orders`' `Order`, it owns its state and the
+rules for moving it, and calls nothing else.
+
+The first signed-in customer to ask becomes the return's `owner`. Nothing
+here checks that the order is theirs: this project does not consume the
+shop, so it cannot ask `shop.orders` who placed it. When the returns desk
+moves into the shop, `request` is checked against the order's owner there.
+Until then the route authenticates the customer but does not authorise them
+for the order.
+---
+agent Return {
+	key line: String
+
+	store status: Cell[Status] = Unrequested
+	store owner: Cell[String]
+	store reason: Cell[String]
+	store photo: Cell[Option[String]]
+
+	transition approved_is_final:
+		old.status is Approved implies new.status is Approved
+
+	transition refused_is_final:
+		old.status is Refused implies new.status is Refused
+
+	on call request(who: String, why: Reason) -> Effect[Result[(), ReturnError]] {
+		match status {
+			Unrequested => {
+				owner := who
+				reason := why
+				status := Requested
+				Ok(())
+			},
+			_ => Err(AlreadyRequested),
+		}
+	}
+
+	---
+	Whether `who` may send a photo for this return. It changes nothing, so a
+	handler asks before it writes the photo, and records it with `attach`
+	only once the photo is stored.
+	---
+	on call mayAttach(who: String) -> Effect[Result[(), ReturnError]] {
+		if status != Requested {
+			Err(NotRequested)
+		} else if owner != who { Err(NotYours) } else { Ok(()) }
+	}
+
+	on call attach(who: String, key: String) -> Effect[Result[(), ReturnError]] {
+		if status != Requested {
+			Err(NotRequested)
+		} else if owner != who {
+			Err(NotYours)
+		} else {
+			photo := Some(key)
+			Ok(())
+		}
+	}
+
+	on call decide(approve: Bool) -> Effect[Result[Status, ReturnError]] {
+		match status {
+			Requested => {
+				status := if approve { Approved } else { Refused }
+				Ok(status)
+			},
+			_ => Err(NotRequested),
+		}
+	}
+
+	on call view() -> Effect[Snapshot] {
+		Snapshot {
+			status: status,
+			owner: owner,
+			reason: reason,
+			photo: photo,
+		}
+	}
+}
+
+---
+Two strings as one key that cannot collide: the first part's length comes
+first, so `a/b` and `c` cannot meet `a` and `b/c`.
+---
+fn pair(a: String, b: String) -> String {
+	"\(a.length()):\(a)/\(b)"
+}
+
+---
+The agent key for one order line, and the key of its photo.
+---
+fn lineKey(o: OrderId, s: Sku) -> String {
+	pair(orderRef(o), skuRef(s))
+}
+
+fn photoKey(o: OrderId, s: Sku) -> String {
+	"photos/\(lineKey(o, s))"
+}
+
+---
+What staff see on the live desk.
+---
+type DeskFrame =
+	| Filed(orderId: OrderId, sku: Sku, reason: String)
+	| Decided(orderId: OrderId, sku: Sku, approved: Bool)
+
+---
+The only thing a member of staff can send down the socket.
+---
+type DeskCommand = {
+	hello: String,
+}
+
+const DESK: String = "desk"
+
+---
+Which of a member of staff's open pages a connection belongs to. The page
+makes one up when it opens the socket, so two tabs are two connections.
+---
+type TabId = String where NonEmpty && MaxLength(64)
+
+---
+The staff on the desk now, and their connections. One agent holds them all,
+so a new return reaches everyone watching. A connection is keyed by who
+opened it and from which tab, so closing one tab leaves the others open.
+---
+agent Desk {
+	key id: String
+
+	store watching: Map[String, Connection[DeskFrame]]
+
+	on call join(who: StaffId, tab: TabId, c: Connection[DeskFrame]) -> Effect[()] {
+		do watching.put(pair(who, tab), c)
+	}
+
+	on call leave(who: StaffId, tab: TabId) -> Effect[()] {
+		do watching.remove(pair(who, tab))
+	}
+
+	on call announce(f: DeskFrame) -> Effect[()] {
+		let _ <- watching.parForEach((c: Connection[DeskFrame]) => c.send(f))
+	}
+}
+
+---
+The customer's side: the page, the session, the form and the photo.
+---
+asset style = "assets/returns.css"
+
+template page = "embeds/returns.html"
+
+service web from http {
+	limits {
+		maxBody: 1_000_000,
+		maxFile: 5_000_000,
+	}
+
+	on GET("/returns") () -> Effect[HttpResult[()]] by Visitor {
+		Page(page)
+	}
+
+	on POST("/session") () -> Effect[HttpResult[()]] by s: Shopper given Clock {
+		let c <- Customer.issue(s.identity)
+		NoContent.withCookie(c)
+	}
+
+	@form
+	on POST("/returns") (body: ReturnForm) -> Effect[HttpResult[()]] by c: Customer {
+		let r <- Return(lineKey(body.orderId, body.sku)).request(c.identity, body.reason)
+		match r {
+			Err(_) => Conflict("that item is already being returned"),
+			Ok(_) => {
+				let _ <- Desk(DESK).announce(Filed(body.orderId, body.sku, body.reason))
+				SeeOther("/returns")
+			},
+		}
+	}
+
+	@multipart
+	@limit(maxBody: 6_000_000)
+	on POST("/returns/photo") (body: PhotoForm)
+		-> Effect[HttpResult[()]]
+		by c: Customer
+		given Photos
+	{
+		let line = lineKey(body.orderId, body.sku)
+		let key = photoKey(body.orderId, body.sku)
+		let may <- Return(line).mayAttach(c.identity)
+		match may {
+			Err(_) => NotFound,
+			Ok(_) => {
+				let _ <- Photos.put(key, body.photo.bytes)
+				let _ <- Return(line).attach(c.identity, key)
+				SeeOther("/returns")
+			},
+		}
+	}
+
+	@raw(contentType: ["image/jpeg", "image/png"])
+	@limit(maxBody: 50_000_000)
+	on PUT("/returns/:orderId/:sku/photo") (
+		orderId: OrderId,
+		sku: Sku,
+		headers: UploadHeaders,
+		body: Stream[Bytes]
+	) -> Effect[HttpResult[()]] by c: Customer given Photos {
+		let line = lineKey(orderId, sku)
+		let key = photoKey(orderId, sku)
+		let may <- Return(line).mayAttach(c.identity)
+		match may {
+			Err(_) => NotFound,
+			Ok(_) => {
+				// A stream shorter or longer than `content-length` faults the
+				// write, which stores nothing, and the return records no photo.
+				let _ <- Photos.putStream(key, body, headers.length)
+				let _ <- Return(line).attach(c.identity, key)
+				NoContent
+			},
+		}
+	}
+}
+
+---
+What staff read about one return.
+---
+type ReturnView = {
+	status: String,
+	reason: String,
+	hasPhoto: Bool,
+}
+
+fn name(s: Status) -> String {
+	match s {
+		Unrequested => "unrequested",
+		Requested => "requested",
+		Approved => "approved",
+		Refused => "refused",
+	}
+}
+
+---
+A member of staff's decision on a return.
+---
+type Decision = {
+	approve: Bool,
+}
+
+---
+The staff side: read a return, and decide it.
+---
+service desk from http {
+	on GET("/desk/returns/:orderId/:sku") (orderId: OrderId, sku: Sku)
+		-> Effect[HttpResult[ReturnView]]
+		by s: Staff
+	{
+		let v <- Return(lineKey(orderId, sku)).view()
+		match v.status {
+			Unrequested => NotFound,
+			_ => Ok(ReturnView {
+				status: name(v.status),
+				reason: v.reason,
+				hasPhoto: v.photo is Some(_),
+			}),
+		}
+	}
+
+	on POST("/desk/returns/:orderId/:sku") (orderId: OrderId, sku: Sku, body: Decision)
+		-> Effect[HttpResult[String]]
+		by s: Staff
+	{
+		let r <- Return(lineKey(orderId, sku)).decide(body.approve)
+		match r {
+			Err(_) => Conflict("only a requested return can be decided"),
+			Ok(st) => {
+				let _ <- Desk(DESK).announce(Decided(orderId, sku, body.approve))
+				Ok(name(st))
+			},
+		}
+	}
+}
+
+---
+The live desk: staff watch returns arrive and be decided.
+---
+service live from websocket(in: DeskCommand, out: DeskFrame) {
+	on open(tab: TabId) -> Effect[()] by s: Staff {
+		let _ <- Desk(DESK).join(s.identity, tab, connection)
+	}
+
+	on close(tab: TabId) -> Effect[()] by s: Staff {
+		let _ <- Desk(DESK).leave(s.identity, tab)
+	}
+}
