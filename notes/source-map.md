@@ -23,7 +23,7 @@ Where each chapter's code lives, and the convention to follow.
 | -- | -- | -- | -- |
 | 1 | | | reference/testing; concepts/testing/philosophy |
 | 2 | | | |
-| 3 | `chapter-03/shop` (the shop, unchanged), `restates` (the shop plus a property restating `fakeCharge`'s contract; checks clean at 0.915.0 because of bynk-lang/bynk#5213, so expect it to become a `fail` row when that is fixed), `conventional.test.ts` (not gated); transcript `test-run.txt` | e731d4c | concepts/testing/philosophy; reference/testing (contracts, transitions, history properties); reference/agent-invariants; diagnostics/bynk.contract.restated_by_test |
+| 3 | `chapter-03/shop` (the shop, unchanged), `restates` (the shop plus a property restating `fakeCharge`'s contract; checks clean at 0.915.0 because of bynk-lang/bynk#5213, so when that is fixed it becomes a `fail` or `warn` row, whichever the diagnostic's severity is then), `conventional.test.ts` (not gated); transcript `test-run.txt` | e731d4c, plus bynk-lang/shop#64 (`total`'s doc comment) | concepts/testing/philosophy; reference/testing (contracts, transitions, history properties); reference/agent-invariants; diagnostics/bynk.contract.restated_by_test |
 | 4 | | | |
 | 5 | | | |
 | 6 | | | |

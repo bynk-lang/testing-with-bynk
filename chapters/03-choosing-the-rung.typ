@@ -74,7 +74,7 @@ from rung to rung is the subject the predicate is about, and who supplies
 it.#footnote[
   The Bynk Book, “The testing philosophy”, names the same climb in finer
   steps: value, domain, call, snapshot, step, interaction, history. This book
-  folds snapshots and interactions into the `case` rung, where they are
+  folds interactions and snapshots into the `case` rung, where they are
   written, and gives them chapters 8 and 10.
 ]
 
@@ -93,7 +93,7 @@ it.#footnote[
         text(weight: "semibold")[Checked],
       ),
       [Case], [`case`, `expect`], [Values you chose], [When the case runs],
-      [Contract], [`requires`, `ensures` on a `fn`], [One call], [At every call in a test build, and against generated arguments],
+      [Contract], [`requires`, `ensures` on a `fn`], [One call], [At every call in a test build, and, where the runner can reach it, against generated arguments],
       [Property], [`property`, `for all`], [A domain of values], [Against generated values, on every run],
       [Invariant], [`invariant` on an agent], [One committed state], [At every commit, in tests and in production],
       [Transition], [`transition` on an agent], [A move between two states], [At every commit after the first, in tests and in production],
@@ -126,7 +126,7 @@ an `ensures` says.
 
 #code-listing(
   [`total`, with its contract],
-  source-lines(shop + "src/shop/orders.bynk", 80, 86),
+  source-lines(shop + "src/shop/orders.bynk", 79, 85),
   lang: "bynk",
 )
 
@@ -228,7 +228,7 @@ On the `Order` agent, in `shop.orders`:
 
 #code-listing(
   [The order's transitions],
-  source-lines(shop + "src/shop/orders.bynk", 104, 116),
+  source-lines(shop + "src/shop/orders.bynk", 103, 115),
   lang: "bynk",
 )
 
@@ -307,8 +307,7 @@ This is the first property a fast-check user writes for the fake processor:
 )
 
 It passes, and it adds nothing: it is `declines_over_the_limit` word for word,
-and the runner already attacks that clause, over the same domain, as
-`contract fakeCharge`. Delete it. If a reader should see the limit, keep a
+and the runner already attacks that clause as `contract fakeCharge`. Delete it. If a reader should see the limit, keep a
 case for one specific value instead, as the payments suite does with "a charge
 over 1,000.00 is declined".
 
