@@ -1,0 +1,6 @@
+# Snippet projects made from the shop. snippets/shop/ is bynk-lang/shop at the
+# commit in snippets/SHOP-COMMIT; each project listed here is a subset of it,
+# plus the files the chapter adds or changes. scripts/check-book-shop.sh
+# fails if any other file in a variant differs from snippets/shop/.
+# Columns (tab-separated): <project under snippets/>	<own files, comma-separated, relative to the project>
+chapter-03/restates	tests/shop/restates.bynk

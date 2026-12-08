@@ -21,7 +21,7 @@
   lines.slice(start, end + 1).join("\n")
 }
 
-#let shop = "../snippets/chapter-03/shop/"
+#let shop = "../snippets/shop/"
 
 = Choosing the rung <choosing-the-rung>
 

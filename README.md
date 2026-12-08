@@ -64,6 +64,7 @@ the chapters quote from running, compiling or deploying it by four more:
 ./scripts/check-book-emitted.sh    # bynk compile: quoted generated files match
 ./scripts/check-book-plans.sh      # bynk deploy --dry-run: quoted plans and refusals match
 ./scripts/check-book-issues.sh     # the issues appendix lists every issue a chapter cites
+./scripts/check-book-shop.sh       # snippets/shop/ is bynk-lang/shop; variants differ only where listed
 ```
 
 In a book about testing, the test gate does most of the work: every suite a

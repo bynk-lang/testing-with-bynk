@@ -9,8 +9,7 @@ output/pdf/
 snippets/**/out/
 snippets/**/out-js/
 snippets/**/bynk.schema.lock
-!snippets/chapter-03/shop/bynk.schema.lock
-!snippets/chapter-03/restates/bynk.schema.lock
+!snippets/shop/bynk.schema.lock
 
 # Editor / OS
 .DS_Store

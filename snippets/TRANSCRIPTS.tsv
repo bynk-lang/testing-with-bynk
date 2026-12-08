@@ -25,4 +25,4 @@
 # way. A long line may wrap onto continuation lines indented by four spaces,
 # joined back with one space. No Cloudflare calls are made.
 # scripts/check-book-plans.sh runs it on a copy and diffs.
-chapter-03/test-run.txt	test	chapter-03/shop
+chapter-03/test-run.txt	test	shop
