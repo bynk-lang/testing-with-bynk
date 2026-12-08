@@ -5,53 +5,58 @@
 // any tier (the generated test does not type-check), so the cases that watch
 // the desk join its agent directly. The fix is on Bynk's main branch
 // (bynk-lang/bynk#5196, part of #5189): from the next release,
-// `live.open(tc) by Staff("sam")` replaces each join.
+// `live.open(tc, "tab-1") by Staff("sam")` replaces each join.
 
 suite shop.returns {
 	uses shop.values
 
 	consumes bynk { File }
 
+	--- The agent key for an order line, from its text.
+	fn line(o: Label, s: Label) -> String {
+		lineKey(orderIdFrom(o), skuFrom(s))
+	}
+
 	// The return's state machine, driven directly.
 
 	case "a new return is unrequested" {
-		let v <- Return("o1/widget").view()
+		let v <- Return(line("o1", "widget")).view()
 		expect v.status == Unrequested
 		expect v.photo is None
 	}
 
 	case "a return is requested once" {
-		let first <- Return("o1/widget").request("alice", "it arrived broken")
-		let again <- Return("o1/widget").request("bob", "changed my mind")
+		let first <- Return(line("o1", "widget")).request("alice", "it arrived broken")
+		let again <- Return(line("o1", "widget")).request("bob", "changed my mind")
 		expect first is Ok(_)
 		expect again is Err(AlreadyRequested)
-		let v <- Return("o1/widget").view()
+		let v <- Return(line("o1", "widget")).view()
 		expect v.owner == "alice"
 		expect v.reason == "it arrived broken"
 	}
 
 	case "only the customer who asked can attach a photo" {
-		let none <- Return("o2/widget").attach("alice", "photos/o2/widget")
+		let none <- Return(line("o2", "widget")).attach("alice", "photo")
 		expect none is Err(NotRequested)
-		let _ <- Return("o2/widget").request("alice", "scratched")
-		let theirs <- Return("o2/widget").attach("bob", "photos/o2/widget")
-		let mine <- Return("o2/widget").attach("alice", "photos/o2/widget")
+		let _ <- Return(line("o2", "widget")).request("alice", "scratched")
+		let theirs <- Return(line("o2", "widget")).attach("bob", "photo")
+		let mine <- Return(line("o2", "widget")).attach("alice", "photo")
 		expect theirs is Err(NotYours)
 		expect mine is Ok(_)
 	}
 
-	case "a decision is final" {
-		let _ <- Return("o3/widget").request("alice", "too small")
-		let first <- Return("o3/widget").decide(true)
-		let second <- Return("o3/widget").decide(false)
+	case "a second decision is refused" {
+		let _ <- Return(line("o3", "widget")).request("alice", "too small")
+		let first <- Return(line("o3", "widget")).decide(true)
+		let second <- Return(line("o3", "widget")).decide(false)
 		expect first is Ok(Approved)
 		expect second is Err(NotRequested)
-		let v <- Return("o3/widget").view()
+		let v <- Return(line("o3", "widget")).view()
 		expect v.status == Approved
 	}
 
 	case "an unrequested return cannot be decided" {
-		let r <- Return("o4/widget").decide(true)
+		let r <- Return(line("o4", "widget")).decide(true)
 		expect r is Err(NotRequested)
 	}
 
@@ -73,7 +78,7 @@ suite shop.returns {
 
 	case "a returns form is recorded and announced" {
 		let tc = TestConnection[DeskFrame]()
-		let _ <- Desk(DESK).join("sam", tc.connection())
+		let _ <- Desk(DESK).join("sam", "tab-1", tc.connection())
 		let r <- web.POST("/returns", ReturnForm {
 			orderId: orderIdFrom("o5"),
 			sku: skuFrom("widget"),
@@ -110,10 +115,10 @@ suite shop.returns {
 			},
 		}) by Customer("alice")
 		expect r is SeeOther(_)
-		let stored <- Photos.get("photos/o7/widget")
+		let stored <- Photos.get(photoKey(orderIdFrom("o7"), skuFrom("widget")))
 		expect stored == Some(Bytes.fromUtf8("jpeg"))
-		let v <- Return("o7/widget").view()
-		expect v.photo == Some("photos/o7/widget")
+		let v <- Return(line("o7", "widget")).view()
+		expect v.photo == Some(photoKey(orderIdFrom("o7"), skuFrom("widget")))
 	}
 
 	case "a photo for someone else's return is not found" {
@@ -149,7 +154,7 @@ suite shop.returns {
 			Stream.of([Bytes.fromUtf8("big"), Bytes.fromUtf8("jpg")])
 		) by Customer("alice")
 		expect r is NoContent
-		let stored <- Photos.get("photos/o9/widget")
+		let stored <- Photos.get(photoKey(orderIdFrom("o9"), skuFrom("widget")))
 		expect stored == Some(Bytes.fromUtf8("bigjpg"))
 	}
 
@@ -157,8 +162,8 @@ suite shop.returns {
 
 	case "staff decide a return, and the desk hears it" {
 		let tc = TestConnection[DeskFrame]()
-		let _ <- Desk(DESK).join("sam", tc.connection())
-		let _ <- Return("o10/widget").request("alice", "faulty")
+		let _ <- Desk(DESK).join("sam", "tab-1", tc.connection())
+		let _ <- Return(line("o10", "widget")).request("alice", "faulty")
 		let r <- desk.POST(
 			"/desk/returns/:orderId/:sku",
 			orderIdFrom("o10"),
@@ -170,7 +175,7 @@ suite shop.returns {
 	}
 
 	case "staff see a requested return, and nothing for one never asked for" {
-		let _ <- Return("o11/widget").request("alice", "faulty")
+		let _ <- Return(line("o11", "widget")).request("alice", "faulty")
 		let seen <- desk.GET(
 			"/desk/returns/:orderId/:sku",
 			orderIdFrom("o11"),
@@ -188,11 +193,36 @@ suite shop.returns {
 	case "staff who leave the desk hear nothing more" {
 		let sam = TestConnection[DeskFrame]()
 		let kim = TestConnection[DeskFrame]()
-		let _ <- Desk(DESK).join("sam", sam.connection())
-		let _ <- Desk(DESK).join("kim", kim.connection())
-		let _ <- Desk(DESK).leave("kim")
+		let _ <- Desk(DESK).join("sam", "tab-1", sam.connection())
+		let _ <- Desk(DESK).join("kim", "tab-1", kim.connection())
+		let _ <- Desk(DESK).leave("kim", "tab-1")
 		let _ <- Desk(DESK).announce(Decided(orderIdFrom("o13"), skuFrom("widget"), true))
 		expect sam.sent().length() == 1
 		expect kim.sent() == []
+	}
+
+	case "one member of staff in two tabs keeps the one left open" {
+		let first = TestConnection[DeskFrame]()
+		let second = TestConnection[DeskFrame]()
+		let _ <- Desk(DESK).join("sam", "tab-1", first.connection())
+		let _ <- Desk(DESK).join("sam", "tab-2", second.connection())
+		let _ <- Desk(DESK).leave("sam", "tab-1")
+		let _ <- Desk(DESK).announce(Decided(orderIdFrom("o14"), skuFrom("widget"), true))
+		expect first.sent() == []
+		expect second.sent().length() == 1
+	}
+
+	case "order lines that share their text do not share a return" {
+		expect lineKey(
+			orderIdFrom("a/b"),
+			skuFrom("c")
+		) != lineKey(orderIdFrom("a"), skuFrom("b/c"))
+	}
+
+	case "a photo whose upload fails is not recorded" {
+		let _ <- Return(line("o15", "widget")).request("alice", "cracked")
+		expect web.PUT("/returns/:orderId/:sku/photo", orderIdFrom("o15"), skuFrom("widget"), UploadHeaders { length: 100 }, Stream.of([Bytes.fromUtf8("short")])) by Customer("alice") faults
+		let v <- Return(line("o15", "widget")).view()
+		expect v.photo is None
 	}
 }

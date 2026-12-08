@@ -56,8 +56,8 @@ suite shop.returns as system {
 		expect expired is Rejected(Unauthorized)
 	}
 
-	case "a form posted from another site is refused" {
-		let r <- web.POST(
+	case "a form posted from another site is refused, and the same form from this site is not" {
+		let theirs <- web.POST(
 			"/returns",
 			ReturnForm {
 				orderId: orderIdFrom("o9"),
@@ -66,7 +66,17 @@ suite shop.returns as system {
 			},
 			RequestHeaders.of(["Sec-Fetch-Site: cross-site", "Origin: https://elsewhere.example"])
 		) by Customer("alice")
-		expect r is Forbidden
+		let ours <- web.POST(
+			"/returns",
+			ReturnForm {
+				orderId: orderIdFrom("o10"),
+				sku: skuFrom("widget"),
+				reason: "dented",
+			},
+			RequestHeaders.of(["Sec-Fetch-Site: same-origin"])
+		) by Customer("alice")
+		expect theirs is Forbidden
+		expect ours is SeeOther(_)
 	}
 
 	case "a photo upload that is not multipart is refused" {

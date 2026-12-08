@@ -111,6 +111,13 @@ type Snapshot = {
 One return, keyed by the order line it sends back, so the same line cannot
 be returned twice. Like `shop.orders`' `Order`, it owns its state and the
 rules for moving it, and calls nothing else.
+
+The first signed-in customer to ask becomes the return's `owner`. Nothing
+here checks that the order is theirs: this project does not consume the
+shop, so it cannot ask `shop.orders` who placed it. When the returns desk
+moves into the shop, `request` is checked against the order's owner there.
+Until then the route authenticates the customer but does not authorise them
+for the order.
 ---
 agent Return {
 	key line: String
@@ -136,6 +143,17 @@ agent Return {
 			},
 			_ => Err(AlreadyRequested),
 		}
+	}
+
+	---
+	Whether `who` may send a photo for this return. It changes nothing, so a
+	handler asks before it writes the photo, and records it with `attach`
+	only once the photo is stored.
+	---
+	on call mayAttach(who: String) -> Effect[Result[(), ReturnError]] {
+		if status != Requested {
+			Err(NotRequested)
+		} else if owner != who { Err(NotYours) } else { Ok(()) }
 	}
 
 	on call attach(who: String, key: String) -> Effect[Result[(), ReturnError]] {
@@ -170,10 +188,18 @@ agent Return {
 }
 
 ---
+Two strings as one key that cannot collide: the first part's length comes
+first, so `a/b` and `c` cannot meet `a` and `b/c`.
+---
+fn pair(a: String, b: String) -> String {
+	"\(a.length()):\(a)/\(b)"
+}
+
+---
 The agent key for one order line, and the key of its photo.
 ---
 fn lineKey(o: OrderId, s: Sku) -> String {
-	"\(orderRef(o))/\(skuRef(s))"
+	pair(orderRef(o), skuRef(s))
 }
 
 fn photoKey(o: OrderId, s: Sku) -> String {
@@ -197,20 +223,27 @@ type DeskCommand = {
 const DESK: String = "desk"
 
 ---
+Which of a member of staff's open pages a connection belongs to. The page
+makes one up when it opens the socket, so two tabs are two connections.
+---
+type TabId = String where NonEmpty && MaxLength(64)
+
+---
 The staff on the desk now, and their connections. One agent holds them all,
-so a new return reaches everyone watching.
+so a new return reaches everyone watching. A connection is keyed by who
+opened it and from which tab, so closing one tab leaves the others open.
 ---
 agent Desk {
 	key id: String
 
-	store watching: Map[StaffId, Connection[DeskFrame]]
+	store watching: Map[String, Connection[DeskFrame]]
 
-	on call join(who: StaffId, c: Connection[DeskFrame]) -> Effect[()] {
-		do watching.put(who, c)
+	on call join(who: StaffId, tab: TabId, c: Connection[DeskFrame]) -> Effect[()] {
+		do watching.put(pair(who, tab), c)
 	}
 
-	on call leave(who: StaffId) -> Effect[()] {
-		do watching.remove(who)
+	on call leave(who: StaffId, tab: TabId) -> Effect[()] {
+		do watching.remove(pair(who, tab))
 	}
 
 	on call announce(f: DeskFrame) -> Effect[()] {
@@ -259,12 +292,14 @@ service web from http {
 		by c: Customer
 		given Photos
 	{
+		let line = lineKey(body.orderId, body.sku)
 		let key = photoKey(body.orderId, body.sku)
-		let r <- Return(lineKey(body.orderId, body.sku)).attach(c.identity, key)
-		match r {
+		let may <- Return(line).mayAttach(c.identity)
+		match may {
 			Err(_) => NotFound,
 			Ok(_) => {
 				let _ <- Photos.put(key, body.photo.bytes)
+				let _ <- Return(line).attach(c.identity, key)
 				SeeOther("/returns")
 			},
 		}
@@ -278,12 +313,16 @@ service web from http {
 		headers: UploadHeaders,
 		body: Stream[Bytes]
 	) -> Effect[HttpResult[()]] by c: Customer given Photos {
+		let line = lineKey(orderId, sku)
 		let key = photoKey(orderId, sku)
-		let r <- Return(lineKey(orderId, sku)).attach(c.identity, key)
-		match r {
+		let may <- Return(line).mayAttach(c.identity)
+		match may {
 			Err(_) => NotFound,
 			Ok(_) => {
+				// A stream shorter or longer than `content-length` faults the
+				// write, which stores nothing, and the return records no photo.
 				let _ <- Photos.putStream(key, body, headers.length)
+				let _ <- Return(line).attach(c.identity, key)
 				NoContent
 			},
 		}
@@ -353,11 +392,11 @@ service desk from http {
 The live desk: staff watch returns arrive and be decided.
 ---
 service live from websocket(in: DeskCommand, out: DeskFrame) {
-	on open() -> Effect[()] by s: Staff {
-		let _ <- Desk(DESK).join(s.identity, connection)
+	on open(tab: TabId) -> Effect[()] by s: Staff {
+		let _ <- Desk(DESK).join(s.identity, tab, connection)
 	}
 
-	on close() -> Effect[()] by s: Staff {
-		let _ <- Desk(DESK).leave(s.identity)
+	on close(tab: TabId) -> Effect[()] by s: Staff {
+		let _ <- Desk(DESK).leave(s.identity, tab)
 	}
 }

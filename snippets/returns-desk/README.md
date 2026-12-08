@@ -16,11 +16,16 @@ One entry point per gap the shop leaves:
 | Streamed body | `PUT /returns/:orderId/:sku/photo` (`@raw`, `Stream[Bytes]`): a large photo, `Photos.putStream` |
 | Signed cookie | `Customer`, issued by `POST /session` in exchange for the shop's bearer token (`Shopper`) |
 | `Oidc` | `Staff`, on the desk's routes: read a return, and approve or refuse it |
-| WebSocket | `live`: staff on the desk hear each return filed and decided |
+| WebSocket | `live?tab=…`: staff on the desk hear each return filed and decided, one connection per open tab |
 
 The state is two agents: `Return`, keyed by the order line it sends back, and
 `Desk`, which holds the staff's live connections. Photos go to one R2 bucket,
-`Photos`.
+`Photos`; a return records its photo only after the photo is stored.
+
+**Authenticated, not authorised.** Any signed-in customer can file a return
+against any order line, and becomes its owner. Checking that the order is
+theirs needs `shop.orders`, which this project does not consume. When the
+desk moves into the shop, `request` is checked against the order's owner.
 
 It has no `consumes` on the shop. `src/shop/values.bynk` is a copy of the
 shop's `shop.values` at bynk-lang/shop@f1cf353; when the project moves into
@@ -45,5 +50,5 @@ bynk-lang/bynk#5189), so the next release should lift them:
   `Desk` agent directly with `tc.connection()` instead, and the system suite
   has no WebSocket case.
 - When the release lands, replace each join with
-  `live.open(tc) by Staff("sam")`, and add a `system` case that watches the
+  `live.open(tc, "tab-1") by Staff("sam")`, and add a `system` case that watches the
   desk through a real upgrade.
