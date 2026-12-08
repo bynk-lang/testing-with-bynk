@@ -46,7 +46,8 @@ The same claims in the shop's suite. From `tests/shop/orders.bynk`:
 #code-listing(
   [Two properties over a line],
   source-between(
-    read(shop + "tests/shop/orders.bynk"), "// Claims over every order line, not one.", nth: 2,
+    read(shop + "tests/shop/orders.bynk"), "// Claims over every order line, not one.",
+    after: "property \"the total does not depend on the sku\"",
   ),
   lang: "bynk",
 )
@@ -108,7 +109,8 @@ Two versions of the wrong claim, in a copy of the shop:
 #code-listing(
   [Every line has a total (it doesn’t)],
   source-between(
-    read("../snippets/chapter-05/broken/tests/shop/lines.bynk"), "property \"every line has a total\" {", nth: 2,
+    read("../snippets/chapter-05/broken/tests/shop/lines.bynk"), "property \"every line has a total\" {",
+    after: "property \"every line has a total, field by field\"",
   ),
   lang: "bynk",
 )
