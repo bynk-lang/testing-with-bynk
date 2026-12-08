@@ -1,0 +1,27 @@
+suite shop.values
+
+// What a bare `Val` gives for each of the shop's value types, at 0.915.0.
+// This suite checks the table in chapter 4; a suite of your own shouldn't
+// depend on these values.
+
+case "a range starts at its floor" {
+	expect Val[Quantity] == 1
+	expect Val[Cents] == 1
+}
+
+case "non-empty text is one character" {
+	expect Val[Label] == "x"
+}
+
+case "a pattern takes its example" {
+	expect Val[SkuCode] == "WDG-0001"
+}
+
+case "a pin is the value it names" {
+	expect Val[Quantity](50) == 50
+}
+
+case "Val gives the same value every time" {
+	expect Val[Quantity] == Val[Quantity]
+	expect orderRef(Val[OrderId]) == orderRef(Val[OrderId])
+}

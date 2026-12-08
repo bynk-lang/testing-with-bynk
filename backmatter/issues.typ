@@ -30,6 +30,7 @@ before Bynk 1.0 partly so that they can be fixed first.
       [5217], [A failed `&&`, `||` or `implies` reports no values.], [1], [Open],
       [5213], [`bynk.contract.restated_by_test` never fires for a `property`, for a clause written with `is`, or for a call made inside the `expect`.], [3], [Open],
       [5214], [The runner doesn't attack a contract on a function that takes a record, and the run doesn't say so.], [3], [Open],
+      [5223], [A bare `Val` of an opaque type ignores the type's refinement and its `@example`.], [4], [Open],
     )
   ],
   caption: [Issues cited, and their state when the draft was checked.],

@@ -8,3 +8,7 @@ chapter-01/broken	tests/shop/stock.bynk
 chapter-01/assert-helper	tests/shop/stock.bynk
 chapter-02/broken	tests/shop/stock.bynk
 chapter-02/bound-fault	tests/shop/stock.bynk
+chapter-04/fabricated	tests/shop/fabricated.bynk
+chapter-04/needs-pin	src/shop/values.bynk,tests/shop/codes.bynk
+chapter-04/opaque	tests/shop/skus.bynk
+chapter-04/stale-example	src/shop/values.bynk
