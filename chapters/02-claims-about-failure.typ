@@ -1,14 +1,5 @@
-#import "../template.typ": code-listing, compiler-message, lead-in
+#import "../template.typ": code-listing, compiler-message, lead-in, source-between
 #import "../metadata.typ": book-meta
-
-// Lines from..to of a snippet file (`from` counted from 0, `to` exclusive),
-// without the leading tabs they all share.
-#let source-lines(path, from, to) = {
-  let lines = read(path).split("\n").slice(from, to)
-  let depth(l) = l.len() - l.trim("\t", at: start).len()
-  let shared = calc.min(..lines.filter(l => l.trim() != "").map(depth))
-  lines.map(l => if l.trim() == "" { l } else { l.slice(shared) }).join("\n")
-}
 
 #let shop = "../snippets/shop/"
 
@@ -59,7 +50,9 @@ From `tests/shop/inventory.bynk`:
 
 #code-listing(
   [An error, claimed with `is`],
-  source-lines(shop + "tests/shop/inventory.bynk", 25, 34),
+  source-between(
+    read(shop + "tests/shop/inventory.bynk"), "case \"reserving more than is available is refused and takes nothing\"",
+  ),
   lang: "bynk",
 )
 
@@ -81,7 +74,9 @@ two claims: that it failed, and that it left things as they were.
 
 #code-listing(
   [A binding that outlives its `expect`],
-  source-lines(shop + "tests/shop/orders.bynk", 134, 144),
+  source-between(
+    read(shop + "tests/shop/orders.bynk"), "case \"a placed order reserves the stock, charges the total, then commits\"",
+  ),
   lang: "bynk",
 )
 
@@ -109,7 +104,9 @@ From `tests/shop/orders.bynk`:
 
 #code-listing(
   [`?` in a case],
-  source-lines(shop + "tests/shop/orders.bynk", 226, 237),
+  source-between(
+    read(shop + "tests/shop/orders.bynk"), "case \"a sku from a request is checked, and the line built from it is valid\"",
+  ),
   lang: "bynk",
 )
 
@@ -134,7 +131,9 @@ To claim one, give `expect` the call and the word `faults`. From
 
 #code-listing(
   [A fault, claimed],
-  source-lines(shop + "tests/shop/payments.bynk", 153, 158),
+  source-between(
+    read(shop + "tests/shop/payments.bynk"), "case \"a gateway that faults faults the charge, and records nothing\"",
+  ),
   lang: "bynk",
 )
 
@@ -150,7 +149,9 @@ The orders suite makes an agent busy instead:
 
 #code-listing(
   [A busy agent faults the request],
-  source-lines(shop + "tests/shop/orders.bynk", 194, 199),
+  source-between(
+    read(shop + "tests/shop/orders.bynk"), "case \"a busy order faults the request before any stock is reserved\"",
+  ),
   lang: "bynk",
 )
 
@@ -193,7 +194,9 @@ refused the commit first.
 
 #code-listing(
   [A refusal, claimed by name],
-  source-lines(shop + "tests/shop/inventory.bynk", 169, 177),
+  source-between(
+    read(shop + "tests/shop/inventory.bynk"), "// The invariant refuses a commit that would leave stock negative.",
+  ),
   lang: "bynk",
 )
 
