@@ -1,0 +1,27 @@
+suite shop.orders
+
+consumes shop.inventory { HoldError, StockError }
+consumes shop.payments { PayError }
+
+// Two wrong claims: some lines come to more than a `Cents` can hold.
+
+property "every line has a total" {
+	for all l: OrderLine {
+		expect total(l) is Ok(_)
+	}
+}
+
+property "every line has a total, field by field" {
+	for all sku: Sku, qty: Quantity, cents: Cents {
+		expect total(OrderLine { sku: sku, qty: qty, cents: cents }) is Ok(_)
+	}
+}
+
+// A claim that is false of every quantity, behind a filter no quantity
+// passes. At 0.915.0 it passes (bynk-lang/bynk#5225).
+
+property "a quantity over 5,000 is negative" {
+	for all q: Quantity where q > 5000 {
+		expect q < 0
+	}
+}

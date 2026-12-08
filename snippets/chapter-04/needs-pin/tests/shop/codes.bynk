@@ -1,0 +1,6 @@
+suite shop.values
+
+case "any sku code will do" {
+	let code = Val[SkuCode]
+	expect skuRef(skuFrom(code)) == code
+}

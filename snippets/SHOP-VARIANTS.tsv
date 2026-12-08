@@ -8,3 +8,14 @@ chapter-01/broken	tests/shop/stock.bynk
 chapter-01/assert-helper	tests/shop/stock.bynk
 chapter-02/broken	tests/shop/stock.bynk
 chapter-02/bound-fault	tests/shop/stock.bynk
+chapter-04/fabricated	tests/shop/fabricated.bynk
+chapter-04/needs-pin	src/shop/values.bynk,tests/shop/codes.bynk
+chapter-04/opaque	tests/shop/skus.bynk
+chapter-04/stale-example	src/shop/values.bynk
+chapter-05/broken	tests/shop/lines.bynk,SEED
+chapter-06/off-by-one	src/shop/payments.bynk,tests/shop/charges.bynk,SEED
+chapter-06/wrong-limit	src/shop/payments.bynk,tests/shop/charges.bynk,SEED
+chapter-04/plain-string	tests/shop/text.bynk
+chapter-04/pin-opaque	tests/shop/skus.bynk
+chapter-04/pin-zero	tests/shop/quantities.bynk
+chapter-05/restates-range	tests/shop/quantities.bynk

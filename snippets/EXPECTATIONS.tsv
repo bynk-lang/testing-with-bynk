@@ -9,3 +9,8 @@
 # with this code. scripts/check-book-emit.sh asserts the refusal.
 chapter-01/assert-helper	fail	bynk.expect.outside_case
 chapter-02/bound-fault	fail	bynk.expect.faults_not_effect
+chapter-04/needs-pin	fail	bynk.val.needs_pin
+chapter-04/stale-example	fail	bynk.types.example_violates
+chapter-04/plain-string	fail	bynk.val.unsupported_kind
+chapter-04/pin-opaque	fail	bynk.val.pin_unsupported
+chapter-04/pin-zero	fail	bynk.val.literal_violates

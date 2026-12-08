@@ -1,0 +1,6 @@
+suite shop.values
+
+case "any text will do" {
+	let text = Val[String]
+	expect text == text
+}
