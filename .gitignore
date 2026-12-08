@@ -1,0 +1,18 @@
+build/
+output/pdf/
+
+# Written into snippet projects by bynk: `test` emits out/ and out-js/, and
+# `compile` writes a bynk.schema.lock. A project with no events gets an empty
+# lock, which is ignored. A project that declares events keeps its lock:
+# un-ignore it here by path, as bynk-guide does, and
+# scripts/check-book-emit.sh checks it against what compiling writes.
+snippets/**/out/
+snippets/**/out-js/
+snippets/**/bynk.schema.lock
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
