@@ -1,0 +1,107 @@
+Running tests...
+
+shop.inventory:
+  ✓ stock starts at zero and restocking adds to it
+  ✓ a reservation holds stock for its order, a release puts it back
+  ✓ reserving more than is available is refused and takes nothing
+  ✓ each sku has its own stock
+  ✓ reserving for the same order twice holds once
+  ✓ a committed hold is sold: releasing it afterwards returns nothing
+  ✓ a hold that is gone cannot be committed
+  ✓ a release is idempotent
+  ✓ releaseStale returns the holds made before the cutoff, and only those
+  ✓ restocking registers the sku in the catalogue, once
+  ✓ the sweeper releases a hold older than fifteen minutes
+  ✓ the sweeper leaves a fresh hold, and a sold one, alone
+  ✓ a delivery from the queue is stocked, and the sweeper can find it
+  ✓ a delivery that arrives twice is stocked once
+  ✓ the last unit can be reserved and sold, leaving none
+  ✓ a hold made at the cutoff itself is not yet stale
+InvariantViolation Inventory.available_non_negative { agent: 'Inventory', invariant: 'available_non_negative' }
+  ✓ a record with negative stock cannot be committed onwards
+  ✓ only a reservation takes stock out of what is available
+  ✓ only a restock, a delivery or a release puts stock back
+  ✓ committing a hold sells it without touching what is available
+
+shop.ledger:
+  ✓ an event delivered twice is counted once
+  ✓ a cancelled order leaves the books and the sku's sales
+  ✓ a cancellation that arrives before its order still leaves the order cancelled
+  ✓ a sku that has sold nothing has no sales
+  ✓ books stored as three cells load as one total, and count on from it
+RehydrationViolation Books {
+  agent: 'Books',
+  path: '<root>',
+  kind: 'NewerSchema',
+  stored: 99,
+  current: 2
+}
+  ✓ books from a newer build fault on load rather than be guessed at
+  ✓ a sale that cannot be recorded is logged, and the books still count it
+  ✓ a cancellation that cannot be recorded is logged, and the books still count it
+
+shop.orders:
+  ✓ a new order is pending
+  ✓ opening an order records it and moves it to opened
+  ✓ an order is decided once: opening it again is refused
+  ✓ a confirmed order is placed, and can be cancelled once
+  ✓ a rejected order cannot be cancelled
+  ✓ a final order stays final: confirming or rejecting it does nothing
+  ✓ an order that was never placed cannot be cancelled
+  ✓ someone else's order is not shown, nor is one never opened
+  ✓ a placed order reserves the stock, charges the total, then commits
+  ✓ a declined card releases the stock and rejects the order
+  ✓ a processor that cannot be asked is a 503, and the stock goes back
+  ✓ out of stock is a 409, and no card is charged
+  ✓ a hold the sweeper released rejects the order rather than oversell
+  ✓ an order over 100,000.00 is refused before any stock is touched
+  ✓ a busy order faults the request before any stock is reserved
+  ✓ each order is charged its own total
+  ✓ a visitor sees only whether a product is in stock
+  ✓ a visitor sees a product with none left as sold out
+  ✓ a sku from a request is checked, and the line built from it is valid
+  ✓ a smaller order is accepted whenever a larger one is
+  ✓ the total does not depend on the sku
+  ✓ an order is only cancelled after it was placed
+  ✓ an order's owner and line never change once it is opened
+
+shop.payments:
+  ✓ a charge within the limit is approved
+  ✓ a charge over 1,000.00 is declined
+  ✓ the limit itself is approved
+  ✓ without the fake, a charge goes to the gateway with the order as its reference
+  ✓ a card the processor declines is declined
+  ✓ a processor that cannot be reached is unavailable, not declined
+  ✓ an authorised payment is recorded against its order
+  ✓ a declined payment records nothing
+  ✓ a capture notice moves an authorised payment on
+  ✓ a notice delivered twice is applied once
+  ✓ a notice that does not follow from the status is refused
+  ✓ a notice for a payment the shop never recorded is refused
+  ✓ a notice as the processor sends it is read and applied
+  ✓ a processor that does not answer in time is unavailable
+  ✓ a processor that answers on the deadline is in time
+  ✓ a processor that never answers is unavailable
+  ✓ a gateway that faults faults the charge, and records nothing
+  ✓ a second attempt at an order sends the same reference, so it cannot charge twice
+  ✓ contract fakeCharge
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+system · shop.ledger:
+  ✓ an order event reaches the read model through the ledger's queue
+  ✓ the sales report reads the rows the read model holds
+
+system · shop.orders:
+placed order for 7500 cents
+  ✓ an order is placed across three Workers
+
+system · shop.payments:
+processor unavailable for o1
+  ✓ with no processor configured, a charge fails closed over the wire
+  ✓ with the fake processor, a charge is approved over the wire
+  ✓ an unsigned or forged notice is refused at the boundary
+
+78 passed, 0 failed.
