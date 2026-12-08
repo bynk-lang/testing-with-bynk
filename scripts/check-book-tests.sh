@@ -12,6 +12,8 @@
 # Where a chapter quotes a run, snippets/TRANSCRIPTS.tsv names the transcript
 # (kind `test`), and the output from `Running tests...` on must match it
 # exactly. Anything before that line is the compile step's and is not quoted.
+# A row may name the first and last lines of the part it quotes, so a chapter
+# can quote one suite of a larger run.
 #
 # A project whose adapter binding is TypeScript can also test the binding as
 # TypeScript, in tests/bindings/*.test.cjs, against the out/out-js/ build that
@@ -38,11 +40,26 @@ if [ -z "$BYNK" ] || [ ! -x "$BYNK" ]; then
 fi
 printf 'Running snippet tests with %s\n\n' "$("$BYNK" --version 2>/dev/null || printf '%s' "$BYNK")"
 
-# The `test` transcripts quoted from a project, one path per line.
+# The `test` transcripts quoted from a project, one per line: the path, and
+# the optional first and last lines of the part quoted, tab-separated.
 transcripts_of() {
   awk -F'\t' -v p="$1" \
-    '$0 !~ /^[[:space:]]*(#|$)/ && $2 == "test" && $3 == p { print $1 }' \
+    '$0 !~ /^[[:space:]]*(#|$)/ && $2 == "test" && $3 == p { print $1 "\t" $4 "\t" $5 }' \
     "$TRANSCRIPTS"
+}
+
+# The part of a run a transcript quotes: all of it, or from the first line
+# equal to $2 through the first line after it equal to $3 (the end, if $3 is
+# empty). Nothing, if $2 isn't in the run.
+part_of() {
+  if [ -z "$2" ]; then
+    printf '%s\n' "$1"
+  else
+    printf '%s\n' "$1" | awk -v from="$2" -v to="$3" '
+      !on && $0 == from { on = 1 }
+      on { print }
+      on && to != "" && $0 == to { exit }'
+  fi
 }
 
 work="$(mktemp -d)"
@@ -104,13 +121,13 @@ while IFS= read -r toml; do
   fi
 
   stale=""
-  while IFS= read -r t; do
+  while IFS=$'\t' read -r t from to; do
     [ -n "$t" ] || continue
     quoted=$((quoted + 1))
     if [ ! -f "$SNIPPETS/$t" ]; then
       stale="$stale$t: listed in TRANSCRIPTS.tsv but missing"$'\n'
     elif ! d="$(diff -u --label "$t (quoted)" --label "$t (bynk test)" \
-      "$SNIPPETS/$t" <(printf '%s\n' "$run"))"; then
+      "$SNIPPETS/$t" <(part_of "$run" "$from" "$to"))"; then
       stale="$stale$t: the quoted run no longer matches"$'\n'"$d"$'\n'
     fi
   done < <(transcripts_of "$rel")
@@ -124,7 +141,7 @@ while IFS= read -r toml; do
 done < <(find "$SNIPPETS" -name bynk.toml | sort)
 
 # A `test` row for a project this loop never ran is checking nothing.
-while IFS=$'\t' read -r t k p; do
+while IFS=$'\t' read -r t k p _; do
   case "$t" in '' | \#*) continue ;; esac
   [ "$k" = test ] || continue
   if ! printf '%s' "$seen" | grep -qxF "$p"; then
