@@ -8,3 +8,4 @@
 # build-fail: `bynk check` accepts the project, and building it must refuse it
 # with this code. scripts/check-book-emit.sh asserts the refusal.
 chapter-01/assert-helper	fail	bynk.expect.outside_case
+chapter-02/bound-fault	fail	bynk.expect.faults_not_effect

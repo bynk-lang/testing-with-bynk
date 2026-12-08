@@ -1,0 +1,9 @@
+suite shop.inventory
+
+// A fault claimed about a result, the way `await expect(…).rejects` reads.
+
+case "a record with negative stock cannot be committed onwards" {
+	seed Inventory(skuFrom("TST-0015")) raw "{\"available\":-5}"
+	let r <- Inventory(skuFrom("TST-0015")).restock(1)
+	expect r faults
+}

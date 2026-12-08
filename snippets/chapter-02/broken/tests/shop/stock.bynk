@@ -1,0 +1,21 @@
+suite shop.inventory
+
+// Three claims about failure, each set up to fail, to show what each
+// kind of claim reports.
+
+case "a reservation over the stock is refused as out of stock" {
+	let _ <- Inventory(skuFrom("TST-0003")).restock(2)
+	let held <- Inventory(skuFrom("TST-0003")).reserve(orderIdFrom("o1"), 3)
+	expect held is Ok(_)
+}
+
+case "a sku typed by hand has no stock until it is restocked" {
+	let sku = Sku.of("WDG-42")?
+	let level <- Inventory(sku).level()
+	expect level == 0
+}
+
+case "a record with negative stock cannot be committed onwards" {
+	let _ <- Inventory(skuFrom("TST-0015")).restock(5)
+	expect Inventory(skuFrom("TST-0015")).restock(1) violates available_non_negative
+}

@@ -33,3 +33,4 @@
 # scripts/check-book-plans.sh runs it on a copy and diffs.
 chapter-03/test-run.txt	test	shop	shop.payments:	  ✓ contract fakeCharge
 chapter-01/failures.txt	test-fail	chapter-01/broken
+chapter-02/failures.txt	test-fail	chapter-02/broken

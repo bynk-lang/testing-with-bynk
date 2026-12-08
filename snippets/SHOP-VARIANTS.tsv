@@ -6,3 +6,5 @@
 chapter-03/restates	tests/shop/restates.bynk
 chapter-01/broken	tests/shop/stock.bynk
 chapter-01/assert-helper	tests/shop/stock.bynk
+chapter-02/broken	tests/shop/stock.bynk
+chapter-02/bound-fault	tests/shop/stock.bynk
