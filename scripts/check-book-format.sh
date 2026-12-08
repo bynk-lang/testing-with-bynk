@@ -111,9 +111,16 @@ while IFS= read -r toml; do
   fi
 done < <(find "$SNIPPETS" -name bynk.toml | sort)
 
+# Finding nothing usually means the search is broken, so it fails, unless no
+# chapter reads from snippets/ yet: the book starts with stub chapters and no
+# projects, and the first chapter to print a listing brings both.
 if [ "$gated" -eq 0 ]; then
-  echo "FAIL    found no snippet projects to format-check under $SNIPPETS" >&2
-  fail=1
+  if grep -rqs '"\.\./snippets/' "$ROOT/chapters" "$ROOT/frontmatter" "$ROOT/backmatter"; then
+    echo "FAIL    found no snippet projects to format-check under $SNIPPETS" >&2
+    fail=1
+  else
+    echo "  note  no snippet projects yet, and no chapter reads from ../snippets/"
+  fi
 fi
 
 # A `.bynk` file outside every project is a listing no gate compiles and no gate
