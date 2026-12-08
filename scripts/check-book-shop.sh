@@ -21,6 +21,8 @@ SNIPPETS="$ROOT/snippets"
 SHOP="$SNIPPETS/shop"
 COMMIT="$(tr -d '[:space:]' < "$SNIPPETS/SHOP-COMMIT")"
 PATHS=(bynk.toml bynk.schema.lock fixtures migrations snapshots src tests)
+# What building in place leaves behind, ignored by .gitignore and here.
+BUILT=(out out-js .bynk .wrangler node_modules)
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -36,13 +38,22 @@ if [ -z "$repo" ]; then
     exit 1
   fi
 fi
+if ! git -C "$repo" cat-file -e "$COMMIT^{commit}" 2>/dev/null; then
+  echo "FAIL  $repo has no commit $COMMIT"
+  exit 1
+fi
 mkdir -p "$work/upstream"
 present=()
 for p in "${PATHS[@]}"; do
   git -C "$repo" cat-file -e "$COMMIT:$p" 2>/dev/null && present+=("$p")
 done
-git -C "$repo" archive "$COMMIT" "${present[@]}" | tar -x -C "$work/upstream"
-if d="$(diff -r "$work/upstream" "$SHOP")"; then
+if ! git -C "$repo" archive "$COMMIT" "${present[@]}" | tar -x -C "$work/upstream"; then
+  echo "FAIL  could not read bynk-lang/shop at $COMMIT from $repo"
+  exit 1
+fi
+excludes=()
+for b in "${BUILT[@]}"; do excludes+=(-x "$b"); done
+if d="$(diff -r "${excludes[@]}" "$work/upstream" "$SHOP")"; then
   echo "  ok    shop                                       bynk-lang/shop@${COMMIT:0:7}"
 else
   echo "FAIL    shop                                       differs from bynk-lang/shop@${COMMIT:0:7}"
@@ -64,7 +75,13 @@ while IFS=$'\t' read -r project own; do
     done
     while IFS= read -r f; do
       rel="${f#"$dir"/}"
-      case "$rel" in out/* | out-js/* | .bynk/*) continue ;; esac
+      case "$rel" in out/* | out-js/* | .bynk/* | .wrangler/* | node_modules/*) continue ;; esac
+      # A variant's lock is written by building it, and covers only its own
+      # agents; one the repository doesn't track is build output.
+      if [ "$rel" = bynk.schema.lock ] &&
+        ! git -C "$ROOT" ls-files --error-unmatch "snippets/$project/$rel" >/dev/null 2>&1; then
+        continue
+      fi
       mine=0
       for o in "${owned[@]}"; do [ "$o" = "$rel" ] && mine=1; done
       [ "$mine" -eq 1 ] && continue
@@ -83,6 +100,18 @@ while IFS=$'\t' read -r project own; do
     printf '  ok    %-42s %s\n' "$project" "matches snippets/shop/ apart from ${own//,/, }"
   fi
 done < "$SNIPPETS/SHOP-VARIANTS.tsv"
+
+# 3. A copy of the shop that nobody listed is a copy nobody checks.
+listed="$(awk -F'\t' '$0 !~ /^[[:space:]]*(#|$)/ { print $1 }' "$SNIPPETS/SHOP-VARIANTS.tsv")"
+while IFS= read -r toml; do
+  rel="$(dirname "${toml#"$SNIPPETS"/}")"
+  [ "$rel" = shop ] && continue
+  grep -qE '^[[:space:]]*name[[:space:]]*=[[:space:]]*"shop"' "$toml" || continue
+  if ! printf '%s\n' "$listed" | grep -qxF "$rel"; then
+    printf 'FAIL    %-42s %s\n' "$rel" "a copy of the shop with no row in SHOP-VARIANTS.tsv"
+    fail=1
+  fi
+done < <(find "$SNIPPETS" -name bynk.toml | sort)
 
 echo
 if [ "$fail" -eq 0 ]; then
