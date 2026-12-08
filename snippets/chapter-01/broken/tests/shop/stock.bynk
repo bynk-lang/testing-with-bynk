@@ -1,7 +1,11 @@
 suite shop.inventory
 
-// Two cases from tests/shop/inventory.bynk, each with a claim made wrong
+// Three cases from tests/shop/inventory.bynk, each with claims made wrong
 // on purpose, to show what a failure reports.
+
+fn accounted(left: Int, holding: Int, stocked: Int) -> Bool {
+	left + holding == stocked
+}
 
 case "a reservation holds stock for its order" {
 	let _ <- Inventory(skuFrom("TST-0002")).restock(10)
@@ -10,7 +14,7 @@ case "a reservation holds stock for its order" {
 	let left <- Inventory(skuFrom("TST-0002")).level()
 	expect left == 3
 	let holding <- Inventory(skuFrom("TST-0002")).held()
-	expect holding == 3
+	expect holding == 4
 }
 
 case "a reservation moves stock from available to held" {
@@ -19,4 +23,12 @@ case "a reservation moves stock from available to held" {
 	let left <- Inventory(skuFrom("TST-0003")).level()
 	let holding <- Inventory(skuFrom("TST-0003")).held()
 	expect holding == 2 && left + holding == 10
+}
+
+case "every unit is accounted for" {
+	let _ <- Inventory(skuFrom("TST-0004")).restock(10)
+	let _ <- Inventory(skuFrom("TST-0004")).reserve(orderIdFrom("o1"), 3)
+	let left <- Inventory(skuFrom("TST-0004")).level()
+	let holding <- Inventory(skuFrom("TST-0004")).held()
+	expect accounted(left, holding, 9)
 }

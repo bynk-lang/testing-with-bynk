@@ -64,11 +64,10 @@ From `tests/shop/inventory.bynk`:
 )
 
 `expect held is Err(_)` claims that the reservation failed, whatever the
-reason. That is the right strength when there is only one reason, as there is
-here: `StockError` has one variant. Where a type has several, claim the one
-you mean. `expect held is Err(Insufficient)` would still pass today, and would
-fail the day `reserve` started refusing for some other reason, which is the
-day the test should fail. Chapter 13 shows how to find claims like
+reason. Today there is only one reason, since `StockError` has one variant, but
+`expect held is Err(Insufficient)` still says more. It passes today, and it
+would fail the day `reserve` started refusing for some other reason, which is
+the day the test should fail. Chapter 13 shows how to find claims like
 `Err(_)` that a change to the code could slip past.
 
 The case goes on past the error, and it should. A refused reservation that took
@@ -93,6 +92,10 @@ followed by a cast, and Bynk's own older form, a `match` whose other arm is
 `expect false`.#footnote[
   The Bynk Book's testing reference, “Names an `is` binds stay bound”.
 ]
+
+The rest of the case is observation: what the order matches (chapter 10),
+which calls the handler made and in what order (chapter 8). For now, `v` is
+the bound body, and the snapshot is a claim about it.
 
 == `?` in a case <ix-02-question-in-a-case>
 
@@ -138,8 +141,8 @@ To claim one, give `expect` the call and the word `faults`. From
 `stub Gateway.authorise(_, _) fails` makes the adapter fault, as a real one
 would on a bug or a broken connection; chapter 7 takes stubs in full. The
 claim holds when the call faults, for any reason. The second `expect` is the
-"left things as they were" half again: the charge didn't log the fault as a
-declined or unavailable processor, because it never got that far.
+"left things as they were" half again: the charge didn't log the fault as an
+unavailable processor or a timeout, because it never got that far.
 
 #lead-in[
 The orders suite makes an agent busy instead:

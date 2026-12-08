@@ -51,7 +51,7 @@ chosen to fit the value: `toMatchObject` for a result whose shape matters,
 == Suite and case <ix-01-suite-and-case>
 
 #lead-in[
-The same claims about the shop's stock, from `tests/shop/inventory.bynk`:
+Claims like these about the shop's stock, from `tests/shop/inventory.bynk`:
 ]
 
 #code-listing(
@@ -111,9 +111,9 @@ So the matchers become operators and patterns:
       [`toBe`, `toEqual`], [`expect a == b`], [Here],
       [`toBeGreaterThan` and friends], [`expect a > b`, `<`, `>=`, `<=`], [Here],
       [`toMatchObject`], [`expect r is Ok(_)`, `is Some(v)`], [Here and chapter 2],
-      [`toBeUndefined`, `toBeNull`], [`expect r is None`], [Here],
-      [`toContain`], [`expect xs.any((x) => x == y)`], [Here],
-      [`toHaveLength`], [`expect xs.count() == n`], [Here],
+      [`toBeUndefined`, `toBeNull`], [`expect r is None`], [`tests/shop/orders.bynk`],
+      [`toContain`], [`expect xs.any((x) => x == y)`], [`tests/shop/inventory.bynk`],
+      [`toHaveLength`], [`expect xs.count() == n`], [`tests/shop/inventory.bynk`],
       [`toThrow`], [`expect … faults`], [Chapter 2],
       [`toHaveBeenCalledWith`], [`expect Cap.op called once with …`], [Chapter 8],
       [`toMatchSnapshot`], [`expect v matches snapshot "…"`], [Chapter 10],
@@ -142,12 +142,13 @@ it. That works, with a cost that the next two sections show.
 == Reading a failure <ix-01-reading-a-failure>
 
 #lead-in[
-Make two of the stock's claims wrong on purpose. After a reservation of 3 from
-10, there are 7 left, not 3; and 3 are held, not 2:
+Make some of the stock's claims wrong on purpose. After a reservation of 3
+from 10, there are 7 left, not 3; 3 are held, not 4 or 2; and the total is
+10, not 9. The third case asks a helper, `accounted`, to make its claim:
 ]
 
 #code-listing(
-  [Two claims made wrong],
+  [Claims made wrong],
   read("../snippets/chapter-01/broken/tests/shop/stock.bynk"),
   lang: "bynk",
 )
@@ -168,17 +169,17 @@ you wrote it, then the claim again with each side replaced by its value,
 understands, the report needs no matcher to write it. A failed `is` reports
 the value it tested, as chapter 2 shows.
 
-The case stopped at its first failure. `expect holding == 3` never ran, so
-the report says nothing about it, right or wrong. Put the claim most likely
-to explain a failure first.
+The case stopped at its first failure. Its last claim, `expect holding == 4`,
+is wrong too, but it never ran, so the report says nothing about it. Put the
+claim most likely to explain a failure first.
 
 The second failure says much less. Its claim is two comparisons joined by
 `&&`, and at #book-meta.bynk-version a failure reports values only for a
 single comparison at the top of the predicate, or for an `is`. For `&&`, `||`
 and `implies` it reports the claim and the line, and not which half failed or
-what `holding` and `left` were (#5217). The same is true of a call: `expect
-accounted(left, holding, 10)` fails with no values, because the runner can't see
-inside the function.
+what `holding` and `left` were (#5217). The third failure shows the same is
+true of a call: `expect accounted(left, holding, 9)` reports no values,
+because the runner can't see inside the function.
 
 So write one claim per `expect`. `expect holding == 2` and
 `expect left + holding == 10`, on two lines, would each report their own
@@ -209,15 +210,14 @@ suite:
 [bynk.expect.outside_case] Error: `expect` is only valid inside a `case` body
 ]
 
-`expect` is a statement of a `case`, and nowhere else: not in a helper in the
-suite, and not in the source. Test-only code can't leak into production
-because the compiler won't let it, not because of a lint rule or a naming
-convention.
+`expect` is a statement of a `case`, and nowhere else, not even a helper in
+the same suite. An `expect` can't leak into production because the compiler
+won't let it, not because of a lint rule or a naming convention.
 
 There are two ways round it, and one is better. A helper can return the
 claim, `fn accounted(…) -> Bool { left + holding == stocked }`, and the case
 can `expect accounted(left, holding, 10)`. That compiles, and fails with no
-values, as the previous section showed. The better helper builds the subject
+values, as the previous section's third case showed. The better helper builds the subject
 and leaves the claim in the case.
 
 #lead-in[
