@@ -23,7 +23,9 @@ Where each chapter's code lives, and the convention to follow.
   from the line that begins with `first` (a case's or function's opening line)
   through the next top-level `}`. A change elsewhere in the file can't move the
   excerpt, and a renamed or deleted case stops the build instead of quoting
-  the wrong lines.
+  the wrong lines. An excerpt of several blocks ends with `after:`, the
+  opening line of its last block, rather than with `nth:`, which counts blocks
+  and so can still shift.
 - **Snippet copies go in their own pull request.** The review bot skips a pull
   request over 5,000 lines, so a chapter's new variants and a shop move land
   before the chapter that quotes them.

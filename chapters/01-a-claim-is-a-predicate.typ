@@ -48,7 +48,8 @@ Claims like these about the shop's stock, from `tests/shop/inventory.bynk`:
 #code-listing(
   [The start of the inventory suite],
   source-between(
-    read(shop + "tests/shop/inventory.bynk"), "suite shop.inventory", nth: 2,
+    read(shop + "tests/shop/inventory.bynk"), "suite shop.inventory",
+    after: "case \"a reservation holds stock for its order, a release puts it back\"",
   ),
   lang: "bynk",
 )

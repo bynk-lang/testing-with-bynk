@@ -195,7 +195,7 @@ refused the commit first.
 #code-listing(
   [A refusal, claimed by name],
   source-between(
-    read(shop + "tests/shop/inventory.bynk"), "// The invariant refuses a commit that w",
+    read(shop + "tests/shop/inventory.bynk"), "// The invariant refuses a commit that would leave stock negative.",
   ),
   lang: "bynk",
 )

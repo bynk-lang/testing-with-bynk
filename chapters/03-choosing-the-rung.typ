@@ -172,7 +172,10 @@ In `tests/shop/orders.bynk`:
   lang: "bynk",
 )
 
-This is the fast-check property from the start of the chapter, and it stays a
+`{ ...l, qty: more }` is the line `l` with a different quantity, a record
+spread; chapter 4 has more on it.#footnote[
+  The Bynk Book's type system reference, “Record types”.
+] This is the fast-check property from the start of the chapter, and it stays a
 property. The test is whether the claim needs more than one call: if it does
 (a monotonicity, a round trip, an independence such as "the total doesn't
 depend on the sku"), it belongs here. If it is about one call's result, it is

@@ -593,16 +593,26 @@
 // calls it). The excerpt runs from the one line that begins with `first`
 // (leading tabs ignored) through the `nth` line after it that begins with
 // `last` (tabs counted, so the default `"}"` is the end of a top-level block).
+// With `after`, the count starts at the one line that begins with `after`, so
+// an excerpt of several blocks can end on a named one rather than on a count.
 // Leading tabs that every line shares are removed. A `first` that matches no
 // line, or more than one, stops the build.
-#let source-between(source, first, last: "}", nth: 1) = {
+#let source-between(source, first, last: "}", nth: 1, after: none) = {
   let lines = source.split("\n")
   let starts = range(lines.len()).filter(i => lines.at(i).trim("\t", at: start).starts-with(first))
   if starts.len() != 1 {
     panic("source-between: " + str(starts.len()) + " lines begin with " + repr(first))
   }
   let from = starts.first()
-  let ends = range(from + 1, lines.len()).filter(i => lines.at(i).starts-with(last))
+  let count-from = from
+  if after != none {
+    let marks = range(from, lines.len()).filter(i => lines.at(i).trim("\t", at: start).starts-with(after))
+    if marks.len() != 1 {
+      panic("source-between: " + str(marks.len()) + " lines after " + repr(first) + " begin with " + repr(after))
+    }
+    count-from = marks.first()
+  }
+  let ends = range(count-from + 1, lines.len()).filter(i => lines.at(i).starts-with(last))
   if ends.len() < nth {
     panic("source-between: no line " + str(nth) + " beginning with " + repr(last) + " after " + repr(first))
   }
