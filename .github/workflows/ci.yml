@@ -48,6 +48,10 @@ jobs:
         # Chapters print diffs between snippet projects. They are generated
         # files; this fails if a snippet changed without regenerating them.
         run: ./scripts/make-book-diffs.sh --check
+      - name: Check the shop copies match bynk-lang/shop
+        # snippets/shop/ is the shop at snippets/SHOP-COMMIT, and each variant
+        # in snippets/SHOP-VARIANTS.tsv differs from it only in its own files.
+        run: ./scripts/check-book-shop.sh
       - name: Check the issues appendix lists every cited issue
         run: ./scripts/check-book-issues.sh
       - name: Build the manuscript

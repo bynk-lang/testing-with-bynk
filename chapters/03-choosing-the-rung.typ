@@ -11,17 +11,7 @@
   lines.map(l => if l.trim() == "" { l } else { l.slice(shared) }).join("\n")
 }
 
-// The lines of a quoted run from the first line equal to `first` through the
-// first line after it equal to `last`. The gate checks the whole transcript;
-// the page prints the part the text is about.
-#let run-lines(path, first, last) = {
-  let lines = read(path).split("\n")
-  let start = lines.position(l => l == first)
-  let end = start + lines.slice(start).position(l => l == last)
-  lines.slice(start, end + 1).join("\n")
-}
-
-#let shop = "../snippets/chapter-03/shop/"
+#let shop = "../snippets/shop/"
 
 = Choosing the rung <choosing-the-rung>
 
@@ -158,7 +148,7 @@ Nobody wrote a test called `contract fakeCharge`, but the run has one:
 
 #code-listing(
   [The payments suite, run],
-  run-lines("../snippets/chapter-03/test-run.txt", "shop.payments:", "  ✓ contract fakeCharge"),
+  read("../snippets/chapter-03/test-run.txt"),
   lang: "text",
 )
 
