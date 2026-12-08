@@ -1,0 +1,198 @@
+// The returns desk below `system`: the agent's rules, then each route with its
+// caller given.
+//
+// Bynk 0.915.0 cannot open the `live` socket as an `Oidc` actor in a case at
+// any tier (the generated test does not type-check), so the cases that watch
+// the desk join its agent directly. The fix is on Bynk's main branch
+// (bynk-lang/bynk#5196, part of #5189): from the next release,
+// `live.open(tc) by Staff("sam")` replaces each join.
+
+suite shop.returns {
+	uses shop.values
+
+	consumes bynk { File }
+
+	// The return's state machine, driven directly.
+
+	case "a new return is unrequested" {
+		let v <- Return("o1/widget").view()
+		expect v.status == Unrequested
+		expect v.photo is None
+	}
+
+	case "a return is requested once" {
+		let first <- Return("o1/widget").request("alice", "it arrived broken")
+		let again <- Return("o1/widget").request("bob", "changed my mind")
+		expect first is Ok(_)
+		expect again is Err(AlreadyRequested)
+		let v <- Return("o1/widget").view()
+		expect v.owner == "alice"
+		expect v.reason == "it arrived broken"
+	}
+
+	case "only the customer who asked can attach a photo" {
+		let none <- Return("o2/widget").attach("alice", "photos/o2/widget")
+		expect none is Err(NotRequested)
+		let _ <- Return("o2/widget").request("alice", "scratched")
+		let theirs <- Return("o2/widget").attach("bob", "photos/o2/widget")
+		let mine <- Return("o2/widget").attach("alice", "photos/o2/widget")
+		expect theirs is Err(NotYours)
+		expect mine is Ok(_)
+	}
+
+	case "a decision is final" {
+		let _ <- Return("o3/widget").request("alice", "too small")
+		let first <- Return("o3/widget").decide(true)
+		let second <- Return("o3/widget").decide(false)
+		expect first is Ok(Approved)
+		expect second is Err(NotRequested)
+		let v <- Return("o3/widget").view()
+		expect v.status == Approved
+	}
+
+	case "an unrequested return cannot be decided" {
+		let r <- Return("o4/widget").decide(true)
+		expect r is Err(NotRequested)
+	}
+
+	// The customer's routes, with the identity given.
+
+	case "the returns page links its stylesheet" {
+		let r <- web.GET("/returns") by Visitor
+		match r {
+			Page(h) => expect h.toString().contains("/_assets/returns."),
+			_ => expect false,
+		}
+	}
+
+	case "the stylesheet is served" {
+		let r <- web.GET(style)
+		expect r is Raw(_, ct)
+		expect ct.startsWith("text/css")
+	}
+
+	case "a returns form is recorded and announced" {
+		let tc = TestConnection[DeskFrame]()
+		let _ <- Desk(DESK).join("sam", tc.connection())
+		let r <- web.POST("/returns", ReturnForm {
+			orderId: orderIdFrom("o5"),
+			sku: skuFrom("widget"),
+			reason: "the handle came off",
+		}) by Customer("alice")
+		expect r is SeeOther(_)
+		expect tc.sent() == [Filed(orderIdFrom("o5"), skuFrom("widget"), "the handle came off")]
+	}
+
+	case "the same item cannot be returned twice" {
+		let form = ReturnForm {
+			orderId: orderIdFrom("o6"),
+			sku: skuFrom("widget"),
+			reason: "wrong colour",
+		}
+		let _ <- web.POST("/returns", form) by Customer("alice")
+		let again <- web.POST("/returns", form) by Customer("alice")
+		expect again is Conflict(_)
+	}
+
+	case "a photo from the form is stored under its return" {
+		let _ <- web.POST("/returns", ReturnForm {
+			orderId: orderIdFrom("o7"),
+			sku: skuFrom("widget"),
+			reason: "dented",
+		}) by Customer("alice")
+		let r <- web.POST("/returns/photo", PhotoForm {
+			orderId: orderIdFrom("o7"),
+			sku: skuFrom("widget"),
+			photo: File {
+				filename: Some("dent.jpg"),
+				contentType: "image/jpeg",
+				bytes: Bytes.fromUtf8("jpeg"),
+			},
+		}) by Customer("alice")
+		expect r is SeeOther(_)
+		let stored <- Photos.get("photos/o7/widget")
+		expect stored == Some(Bytes.fromUtf8("jpeg"))
+		let v <- Return("o7/widget").view()
+		expect v.photo == Some("photos/o7/widget")
+	}
+
+	case "a photo for someone else's return is not found" {
+		let _ <- web.POST("/returns", ReturnForm {
+			orderId: orderIdFrom("o8"),
+			sku: skuFrom("widget"),
+			reason: "dented",
+		}) by Customer("alice")
+		let r <- web.POST("/returns/photo", PhotoForm {
+			orderId: orderIdFrom("o8"),
+			sku: skuFrom("widget"),
+			photo: File {
+				filename: None,
+				contentType: "image/png",
+				bytes: Bytes.fromUtf8("png"),
+			},
+		}) by Customer("bob")
+		expect r is NotFound
+		expect Photos.put never called
+	}
+
+	case "a large photo streams to the bucket" {
+		let _ <- web.POST("/returns", ReturnForm {
+			orderId: orderIdFrom("o9"),
+			sku: skuFrom("widget"),
+			reason: "cracked",
+		}) by Customer("alice")
+		let r <- web.PUT(
+			"/returns/:orderId/:sku/photo",
+			orderIdFrom("o9"),
+			skuFrom("widget"),
+			UploadHeaders { length: 6 },
+			Stream.of([Bytes.fromUtf8("big"), Bytes.fromUtf8("jpg")])
+		) by Customer("alice")
+		expect r is NoContent
+		let stored <- Photos.get("photos/o9/widget")
+		expect stored == Some(Bytes.fromUtf8("bigjpg"))
+	}
+
+	// The staff side.
+
+	case "staff decide a return, and the desk hears it" {
+		let tc = TestConnection[DeskFrame]()
+		let _ <- Desk(DESK).join("sam", tc.connection())
+		let _ <- Return("o10/widget").request("alice", "faulty")
+		let r <- desk.POST(
+			"/desk/returns/:orderId/:sku",
+			orderIdFrom("o10"),
+			skuFrom("widget"),
+			Decision { approve: false }
+		) by Staff("sam")
+		expect r is Ok("refused")
+		expect tc.sent() == [Decided(orderIdFrom("o10"), skuFrom("widget"), false)]
+	}
+
+	case "staff see a requested return, and nothing for one never asked for" {
+		let _ <- Return("o11/widget").request("alice", "faulty")
+		let seen <- desk.GET(
+			"/desk/returns/:orderId/:sku",
+			orderIdFrom("o11"),
+			skuFrom("widget")
+		) by Staff("sam")
+		let unseen <- desk.GET(
+			"/desk/returns/:orderId/:sku",
+			orderIdFrom("o12"),
+			skuFrom("widget")
+		) by Staff("sam")
+		expect seen == Ok(ReturnView { status: "requested", reason: "faulty", hasPhoto: false })
+		expect unseen is NotFound
+	}
+
+	case "staff who leave the desk hear nothing more" {
+		let sam = TestConnection[DeskFrame]()
+		let kim = TestConnection[DeskFrame]()
+		let _ <- Desk(DESK).join("sam", sam.connection())
+		let _ <- Desk(DESK).join("kim", kim.connection())
+		let _ <- Desk(DESK).leave("kim")
+		let _ <- Desk(DESK).announce(Decided(orderIdFrom("o13"), skuFrom("widget"), true))
+		expect sam.sent().length() == 1
+		expect kim.sent() == []
+	}
+}

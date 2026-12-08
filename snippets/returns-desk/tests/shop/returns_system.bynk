@@ -1,0 +1,119 @@
+// The returns desk as the Worker it deploys as: each entry point through the
+// real router and the real auth seam.
+//
+// The `live` socket is missing: Bynk 0.915.0 opens a WebSocket at `system`
+// only as a `Bearer` caller, and `Staff` is `Oidc` (bynk-lang/bynk#5189). The
+// fix is on Bynk's main branch; from the next release this suite gains a case
+// that watches the desk through a real upgrade.
+
+suite shop.returns as system {
+	uses shop.values
+
+	case "a customer swaps their shop token for a session cookie" {
+		let r <- web.POST("/session") by Shopper("alice")
+		expect r is NoContent
+		expect r.cookies().map((c) => c.name) == ["__Host-session"]
+	}
+
+	case "a signed-in customer's form is accepted" {
+		let r <- web.POST("/returns", ReturnForm {
+			orderId: orderIdFrom("o1"),
+			sku: skuFrom("widget"),
+			reason: "it arrived broken",
+		}) by Customer("alice")
+		expect r is SeeOther(_)
+	}
+
+	case "the form a browser sends is decoded at the boundary" {
+		let ok <- web.POST(
+			"/returns",
+			Wire("orderId=o2&sku=widget&reason=too+small")
+		) by Customer("alice")
+		let empty <- web.POST(
+			"/returns",
+			Wire("orderId=o3&sku=&reason=too+small")
+		) by Customer("alice")
+		let long <- web.POST(
+			"/returns",
+			Wire("orderId=o4&sku=widget&reason=\("x".repeat(501))")
+		) by Customer("alice")
+		expect ok is Handled(SeeOther(_))
+		expect empty is Rejected(RefinementViolation(_))
+		expect long is Rejected(RefinementViolation(_))
+	}
+
+	case "a form with no session, or a forged or expired one, is refused" {
+		let form = ReturnForm {
+			orderId: orderIdFrom("o5"),
+			sku: skuFrom("widget"),
+			reason: "dented",
+		}
+		let none <- web.POST("/returns", form) by Nobody
+		let forged <- web.POST("/returns", form) by Forged
+		let expired <- web.POST("/returns", form) by Expired
+		expect none is Rejected(Unauthorized)
+		expect forged is Rejected(Unauthorized)
+		expect expired is Rejected(Unauthorized)
+	}
+
+	case "a form posted from another site is refused" {
+		let r <- web.POST(
+			"/returns",
+			ReturnForm {
+				orderId: orderIdFrom("o9"),
+				sku: skuFrom("widget"),
+				reason: "dented",
+			},
+			RequestHeaders.of(["Sec-Fetch-Site: cross-site", "Origin: https://elsewhere.example"])
+		) by Customer("alice")
+		expect r is Forbidden
+	}
+
+	case "a photo upload that is not multipart is refused" {
+		let r <- web.POST("/returns/photo", Wire("just text")) by Customer("alice")
+		expect r is Rejected(MalformedForm(_))
+	}
+
+	case "a streamed photo must be an image" {
+		let r <- web.PUT(
+			"/returns/:orderId/:sku/photo",
+			orderIdFrom("o6"),
+			skuFrom("widget"),
+			UploadHeaders { length: 4 },
+			Wire("text")
+		) by Customer("alice")
+		expect r is Rejected(UnsupportedMediaType(_))
+	}
+
+	case "staff sign in with the identity provider" {
+		let _ <- web.POST("/returns", ReturnForm {
+			orderId: orderIdFrom("o7"),
+			sku: skuFrom("widget"),
+			reason: "faulty",
+		}) by Customer("alice")
+		let r <- desk.POST(
+			"/desk/returns/:orderId/:sku",
+			orderIdFrom("o7"),
+			skuFrom("widget"),
+			Decision { approve: true }
+		) by Staff("sam")
+		expect r is Ok("approved")
+	}
+
+	case "tokens the staff seam must refuse are refused" {
+		let o = orderIdFrom("o8")
+		let w = skuFrom("widget")
+		let forged <- desk.GET("/desk/returns/:orderId/:sku", o, w) by Forged
+		let expired <- desk.GET("/desk/returns/:orderId/:sku", o, w) by Expired
+		let issuer <- desk.GET("/desk/returns/:orderId/:sku", o, w) by WrongIssuer
+		let audience <- desk.GET("/desk/returns/:orderId/:sku", o, w) by WrongAudience
+		let alg <- desk.GET("/desk/returns/:orderId/:sku", o, w) by WrongAlgorithm
+		let sub <- desk.GET("/desk/returns/:orderId/:sku", o, w) by NoSubject
+		expect forged is Rejected(Unauthorized)
+		expect expired is Rejected(Unauthorized)
+		expect issuer is Rejected(Unauthorized)
+		expect audience is Rejected(Unauthorized)
+		expect alg is Rejected(Unauthorized)
+		expect sub is Rejected(Unauthorized)
+	}
+}

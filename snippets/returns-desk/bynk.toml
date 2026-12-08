@@ -1,0 +1,8 @@
+# Bynk project manifest. The returns desk: the companion project for
+# chapter 12, one context that the shop can later take in as a storefront.
+[project]
+name = "returns-desk"
+version = "0.1.0"
+
+[unstable]
+allow = ["bynk.html.typed", "bynk.cloudflare.R2"]

@@ -107,8 +107,9 @@ WebSockets at `system`; the eleven failure principals as an auth checklist;
 `Wire` rejections and `HttpOutcome`. Starts where guide ch. 11 stops.
 Shop: HTTP, cron, queue, events, signed webhook and Bearer actors from the
 shop; everything browser-facing from the returns desk
-(`snippets/returns-desk/`, built after 0.915.0). Meets bynk-lang/bynk#5189 at
-the staff live view.
+(`snippets/returns-desk/`). Meets bynk-lang/bynk#5189 at the staff live view:
+at 0.915.0 no case can open it as the `Oidc` staff actor, and the fix is due in
+the next release.
 
 ## Part V: Trusting the suite
 
@@ -141,4 +142,4 @@ What a green run proves, and what still needs a person.
 3. *Building with Bynk* moves to 0.915.0 with the knock-ons; ch. 11 gains a
    pointer here and otherwise stays as it is.
 4. In parallel, this book drafts chapter 3 first, then the rest.
-5. The returns desk is built with chapter 12.
+5. The returns desk is built ahead of chapter 12, against 0.915.0.

@@ -30,8 +30,7 @@ chapter's code lives.
 - `template.typ` owns page design and the semantic components.
 - `frontmatter/`, `chapters/`, `backmatter/` hold the text.
 - `snippets/` holds the compiler-tested Bynk projects the chapters typeset,
-  including the companion project `snippets/returns-desk/` (a placeholder until
-  it is built).
+  including the companion project `snippets/returns-desk/`.
 - `notes/` is editorial planning, not manuscript prose.
 - `fonts/` and `syntaxes/` are the vendored Source faces and Bynk highlighting.
 - `scripts/` holds the build wrapper and the snippet gates.
@@ -78,10 +77,9 @@ ratchets in `snippets/FORMAT-BASELINE` and `snippets/EMIT-BASELINE` that can
 only shrink. Chapters that print a diff between two projects generate it with
 `./scripts/make-book-diffs.sh`.
 
-The book pins **Bynk 0.909.1** <!-- bynk-pin --> ([`BYNK_VERSION`](BYNK_VERSION), and
-`bynk-version` in `metadata.typ`; CI fails if they differ). It will be drafted
-against 0.915.0, and the pin moves there once that release is published. It is
-meant to be enrolled in the org
+The book pins **Bynk 0.915.0** <!-- bynk-pin --> ([`BYNK_VERSION`](BYNK_VERSION), and
+`bynk-version` in `metadata.typ`; CI fails if they differ), the release it is
+drafted against. It is meant to be enrolled in the org
 [canary](https://github.com/bynk-lang/.github/blob/main/canary/README.md)
 as a `book`: on each new Bynk release the gates re-run. A break opens a
 `canary` issue here that a deliberate revision, and a bump of the pin, closes.

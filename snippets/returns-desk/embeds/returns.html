@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Return an item</title>
+	<link rel="stylesheet" href="\(style)">
+</head>
+<body>
+	<h1>Return an item</h1>
+	<form method="post" action="/returns">
+		<label for="orderId">Order</label>
+		<input id="orderId" name="orderId" required>
+		<label for="sku">Item</label>
+		<input id="sku" name="sku" required>
+		<label for="reason">Why are you returning it?</label>
+		<textarea id="reason" name="reason" required></textarea>
+		<button>Ask to return it</button>
+	</form>
+	<h2>Add a photo</h2>
+	<form method="post" action="/returns/photo" enctype="multipart/form-data">
+		<label for="photo-order">Order</label>
+		<input id="photo-order" name="orderId" required>
+		<label for="photo-sku">Item</label>
+		<input id="photo-sku" name="sku" required>
+		<label for="photo">Photo of the damage</label>
+		<input id="photo" name="photo" type="file" accept="image/jpeg,image/png" required>
+		<button>Send the photo</button>
+	</form>
+</body>
+</html>
