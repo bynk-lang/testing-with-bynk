@@ -1,0 +1,20 @@
+Running tests...
+
+shop.orders:
+  ✗ every line has a total
+    property failed after 6 cases (seed 0x5eed)
+  shrunk counterexample:  l = {"sku":"ENV-1414","qty":590,"cents":8538125}
+  expect total(l) is Ok(_)
+  reproduce: bynk test tests/shop/lines.bynk --seed 0x5eed
+  ✗ every line has a total, field by field
+    property failed after 2 cases (seed 0x5eed)
+  shrunk counterexample:  sku = "AAA-0000", qty = 19, cents = 624986
+  expect total(OrderLine { sku: sku, qty: qty, cents: cents }) is Ok(_)
+  reproduce: bynk test tests/shop/lines.bynk --seed 0x5eed
+  ✓ a quantity over 5,000 is negative
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+3 passed, 2 failed.

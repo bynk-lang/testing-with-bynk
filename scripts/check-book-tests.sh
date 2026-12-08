@@ -20,6 +20,11 @@
 # least one failed case, and the run must match its transcript, so the report
 # the page prints is the one the pinned release writes.
 #
+# A project whose run includes a failing `property` prints the seed it drew,
+# which differs on every run. Such a project keeps its seed in a file named
+# SEED (one hex number, such as 0x5eed), and the gate passes it as
+# `bynk test . --seed`, as the reproduce line in the report would.
+#
 # A project whose adapter binding is TypeScript can also test the binding as
 # TypeScript, in tests/bindings/*.test.cjs, against the out/out-js/ build that
 # `bynk test` leaves behind. Those run with `node --test` after the suite
@@ -100,7 +105,11 @@ while IFS= read -r toml; do
   mkdir -p "$copy" && cp -R "$dir/." "$copy/"
   rm -rf "$copy/out" "$copy/out-js"
 
-  out="$(cd "$copy" && NO_COLOR=1 "$BYNK" test . 2>&1)"
+  args=()
+  if [ -f "$dir/SEED" ]; then
+    args=(--seed "$(tr -d '[:space:]' < "$dir/SEED")")
+  fi
+  out="$(cd "$copy" && NO_COLOR=1 "$BYNK" test . "${args[@]}" 2>&1)"
   rc=$?
   # Node prints a two-line warning on stderr, with its process id, when a
   # `system` case reaches the local SQLite. It is not

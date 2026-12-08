@@ -35,3 +35,4 @@ chapter-03/test-run.txt	test	shop	shop.payments:	  ✓ contract fakeCharge
 chapter-01/failures.txt	test-fail	chapter-01/broken
 chapter-02/failures.txt	test-fail	chapter-02/broken
 chapter-04/opaque-run.txt	test-fail	chapter-04/opaque
+chapter-05/failures.txt	test-fail	chapter-05/broken
