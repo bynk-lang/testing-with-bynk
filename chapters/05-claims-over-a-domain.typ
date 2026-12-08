@@ -31,7 +31,7 @@ The shop's two claims about `total`, as fast-check properties:
   lang: "typescript",
 )
 
-The first four lines are the shop's domain again. `fc.integer({ min: 1,
+The four arbitraries at the top are the shop's domain again. `fc.integer({ min: 1,
 max: 1000 })` is a quantity because someone copied the range from the type,
 and it stays one only as long as someone remembers to copy the next change.
 If `Quantity` is narrowed to 500, these properties go on drawing quantities the
@@ -78,8 +78,8 @@ reach it.
 
 == What the runner draws <ix-05-what-the-runner-draws>
 
-A property runs its body for 100 drawn tuples. The first draws are not
-random. Every refined binding has boundary values, the ends of its range, and
+A property runs its body for 100 drawn tuples, boundaries included. The
+first draws are not random. Every refined binding has boundary values, the ends of its range, and
 the runner tries those first: every binding at its lower bound, then every
 binding at its upper bound. Only then does it draw at random, from a seed
 chosen for the run.
@@ -140,18 +140,20 @@ edge (#5226). Read "shrunk" as "smaller", not "smallest". When the exact
 boundary matters, a second property with one binding fixed, or a case at the
 value you suspect, will find it.
 
-The first version failed after six cases and wasn't shrunk at all. Its
-counterexample is a whole line drawn at random. That is documented: a record
-binding is drawn as a whole and kept as it was drawn. So when you want a small
+The first version failed after six cases and wasn't shrunk at all, though
+the report labels its counterexample "shrunk". It is a whole line drawn at
+random. A record binding is drawn as a whole and kept as it was drawn: its
+first draw is the line of all-default fields, and it gets no upper boundary
+tuple, which is why the first failure took six cases.#footnote[The Bynk
+Book's testing reference, “`property` / `for all` — generative tests”.] So when you want a small
 counterexample, bind the fields, as the second version does, and build the
 record in the body. The claim is the same; only the report differs.
 
 == Getting a failure back <ix-05-getting-a-failure-back>
 
 Each run draws a fresh seed, and prints it only when a property fails. The
-reproduce line passes it back: `bynk test tests/shop/lines.bynk --seed 0x5eed`
-draws exactly the same tuples, shrinks them the same way, and fails the same
-way, so a failure that showed up once in CI can be debugged at a desk. This
+reproduce line passes it back: with `--seed 0x5eed`, a run draws
+exactly the same tuples, shrinks them the same way, and fails the same way, so a failure that showed up once in CI can be debugged at a desk. This
 book's own build uses that: the run above is checked with that seed on every
 build, so the counterexamples printed here are the ones the pinned release
 finds.
@@ -202,7 +204,10 @@ Three kinds of claim look like properties and aren't.
 A claim the type already makes. `for all q: Quantity { expect q >= 1 }` passes
 every time, because the generator only draws quantities. The compiler flags the
 plainest cases as `bynk.property.restates_refinement`, but the check is
-deliberately narrow, and the one above slips through it. If the claim is a
+narrow: at #book-meta.bynk-version it knows only `Positive` and
+`NonNegative`, and the one above, over a range, slips through it. The
+book's `chapter-05/restates-range` project holds that claim, and the build
+checks that it is still accepted. If the claim is a
 refinement, it is proved already.
 
 A claim about one call's result. `total(l)` is `qty * cents` whenever it is
@@ -226,7 +231,7 @@ check by eye. "A smaller order is accepted whenever a larger one is" took
 longer to find, and says more.
 
 And it costs trust in the draw. A property proves its claim for the tuples the
-runner drew, which include the edges and a hundred others, and that isn't
+runner drew, a hundred tuples with the edges among them, and that isn't
 every input. A green run means no counterexample was found. Chapter 13 asks the
 sharper question, whether the suite would notice if the code were wrong, and
 answers it by changing the code.

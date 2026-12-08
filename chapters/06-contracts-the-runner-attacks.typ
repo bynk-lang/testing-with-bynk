@@ -122,7 +122,9 @@ counterexample gets, one over the wrong limit.
 So the two checks split the work. The attack finds what is wrong across the
 range of the types; the call guard turns every case into a check of every
 clause, at the values the case chose. A boundary the contract names, such as
-100,000, needs a case that calls at it. The case need claim nothing of its
+100,000, needs a case that calls at it. The shop has one: "the limit itself
+is approved" in `tests/shop/payments.bynk` authorises exactly 100,000, and
+with the off-by-one contract its call fails at the guard. The case need claim nothing of its
 own: the contract does the judging.
 
 == When the runner doesn’t attack <ix-06-when-the-runner-doesnt-attack>
@@ -146,7 +148,9 @@ way out. Contracts cost nothing in production, and change nothing there.
 That makes a `requires` a statement about the program, not a defence against
 its input. `fakeCharge` with a charge of 0 in production does whatever its body
 does with 0. The guarantee is that no call in the shop makes such a charge,
-and the tests are where that is checked. Anything that arrives from outside,
+and the tests check it only for the calls they make. What makes the promise
+hold for every call is a type at the call site: the charge amount comes from
+`total`, which returns a `Cents`. Anything that arrives from outside,
 where nobody can promise what it holds, is the boundary's to check, and Bynk's
 boundary checks are the refined types: a request whose amount isn't a `Cents`
 is a `400` before a handler runs, in production as in tests.

@@ -228,8 +228,8 @@ The orders suite has one, used by every case that places an order:
 
 A helper like `widgets()` is shared set-up, the job `beforeEach` and a test
 factory do in vitest. The claims stay in the cases, one to an `expect`,
-where the runner can report them. Chapter 4 replaces even this helper, for
-the cases where the order line's values don't matter.
+where the runner can report them. Chapter 4 shows what could replace even this
+helper, and why, at the pinned release, it stays.
 
 == What it costs <ix-01-what-it-costs>
 

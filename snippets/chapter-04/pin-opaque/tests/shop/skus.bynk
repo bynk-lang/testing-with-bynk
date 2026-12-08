@@ -1,0 +1,6 @@
+suite shop.values
+
+case "a pinned sku" {
+	let s = Val[Sku]("WDG-0002")
+	expect skuRef(s) == "WDG-0002"
+}

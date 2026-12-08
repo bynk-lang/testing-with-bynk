@@ -109,7 +109,7 @@ while IFS= read -r toml; do
   if [ -f "$dir/SEED" ]; then
     args=(--seed "$(tr -d '[:space:]' < "$dir/SEED")")
   fi
-  out="$(cd "$copy" && NO_COLOR=1 "$BYNK" test . "${args[@]}" 2>&1)"
+  out="$(cd "$copy" && NO_COLOR=1 "$BYNK" test . ${args[@]+"${args[@]}"} 2>&1)"
   rc=$?
   # Node prints a two-line warning on stderr, with its process id, when a
   # `system` case reaches the local SQLite. It is not

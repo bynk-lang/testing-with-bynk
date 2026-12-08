@@ -172,7 +172,8 @@ The base here is a generated line, which is chapter 5's subject. In a case the
 base would be `Val[OrderLine]`, and `{ ...Val[OrderLine], qty: 1000 }` would
 be the whole of `aLine({ qty: 1000 })`. At #book-meta.bynk-version that isn't
 safe yet, for a reason the next two sections explain, so the shop's cases
-still write their lines out.
+still write their lines out, and chapter 1's `widgets()` stays until #5223
+is fixed.
 
 == A type that can't build itself <ix-04-a-type-that-cant-build-itself>
 
@@ -196,7 +197,7 @@ for one:
 [bynk.val.needs_pin] Error: bare `Val[SkuCode]` cannot generate a value for a `Matches` refinement
 ]
 
-The note suggests a pin, `Val[SkuCode]("WDG-0001")`, which works but puts the
+The fix the compiler suggests is a pin, `Val[SkuCode]("WDG-0001")`, which works but puts the
 value in every case that needs one. The better answer is the one the shop
 takes: say once, where the type is declared, what a value looks like.
 
@@ -238,8 +239,8 @@ to call a route that takes one (chapter 14).
 `Sku` is the shop's opaque wrapper over the same pattern, with the same
 example. `Val[Sku]` should give `WDG-0001` as well. At #book-meta.bynk-version
 it doesn't: for an opaque type, `Val` ignores the refinement and the example,
-and builds the base type's placeholder, the string `"mock"` (#5223). Nothing
-refuses it. A pin doesn't help either, since a pin on an opaque type is
+and builds an internal placeholder, the string `"mock"` (#5223): a value
+that bare `Val[String]` would refuse to make. Nothing refuses it here. A pin doesn't help either, since a pin on an opaque type is
 `bynk.val.pin_unsupported`.
 
 #lead-in[
@@ -259,7 +260,10 @@ Two cases that claim each type's example, run against the shop's
 )
 
 The same thing reaches any record that holds a `Sku`: `Val[OrderLine]` is a
-line whose sku is `"mock"`. An `Order` driven directly won't notice, since its
+line whose sku is `"mock"`. The shop's `OrderId` is opaque too, so the
+`Val[OrderId]` in its state-machine cases is `"mock"` as well. That is
+harmless there, since any non-empty id will do and no case depends on which;
+the id will change when #5223 is fixed, and nothing will notice. An `Order` driven directly won't notice, since its
 handlers never check the sku again, but the value is one the shop's own
 boundary would refuse, and a case that passed with it would be passing on a
 value no request could carry.

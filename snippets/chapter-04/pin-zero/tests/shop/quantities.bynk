@@ -1,0 +1,6 @@
+suite shop.values
+
+case "a quantity of nothing" {
+	let q = Val[Quantity](0)
+	expect q == 0
+}
