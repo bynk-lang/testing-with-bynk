@@ -135,9 +135,10 @@ The claim is that a second order, never opened, isn't shown. Had both ids been
 fail for a reason that has nothing to do with the code. The case names two
 ids because the difference between them is part of what it claims.
 
-The same goes for the `api` cases further down that file. The first of them
+The comment speaks of the state-machine cases only. The `api` cases further
+down the file keep their written ids for now, and one of them must: it
 snapshots the placed order, id included, so its id is part of what the
-snapshot claims, and stays written out.
+snapshot claims.
 
 == Pinning one <ix-04-pinning-one>
 
