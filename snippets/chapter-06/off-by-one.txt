@@ -1,0 +1,15 @@
+Running tests...
+
+shop.payments:
+  ✓ a small charge is approved
+  ✗ a charge at the limit is approved
+    BynkContractError: contract violated: postcondition `declines_over_the_limit` of fakeCharge (reference=o1, cents=100000, result=[object Object])
+  ✗ a charge of nothing
+    BynkContractError: contract violated: precondition `a_charge_is_positive` of fakeCharge (reference=o1, cents=0)
+  ✓ contract fakeCharge
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+4 passed, 2 failed.

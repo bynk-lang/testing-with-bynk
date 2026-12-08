@@ -1,0 +1,5 @@
+suite shop.payments
+
+case "a small charge is approved" {
+	expect fakeCharge("o1", 25) is Ok(_)
+}

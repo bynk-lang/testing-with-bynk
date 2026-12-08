@@ -1,0 +1,14 @@
+suite shop.payments
+
+case "a small charge is approved" {
+	expect fakeCharge("o1", 2500) is Ok(_)
+}
+
+case "a charge at the limit is approved" {
+	expect fakeCharge("o1", 100000) is Ok(_)
+}
+
+case "a charge of nothing" {
+	let r = fakeCharge("o1", 0)
+	expect r is Err(_)
+}
