@@ -29,7 +29,7 @@ Where each chapter's code lives, and the convention to follow.
 
 | Ch | Snippet projects | Book pages to link |
 | -- | -- | -- |
-| 1 | | reference/testing; concepts/testing/philosophy |
+| 1 | `shop`; `chapter-01/broken` (inventory, with two claims made wrong; transcript `chapter-01/failures.txt`, kind `test-fail`), `assert-helper` (refusal), `conventional.test.ts` (not gated) | reference/testing; concepts/testing/philosophy |
 | 2 | | |
 | 3 | `shop`; `chapter-03/restates` (payments and its dependencies, plus a property restating `fakeCharge`'s contract; checks clean at 0.915.0 because of bynk-lang/bynk#5213, so when that is fixed it becomes a `fail` or `warn` row, whichever the diagnostic's severity is then), `conventional.test.ts` (not gated); transcript `chapter-03/test-run.txt` | concepts/testing/philosophy; reference/testing (contracts, transitions, history properties); reference/agent-invariants; diagnostics/bynk.contract.restated_by_test |
 | 4 | | |

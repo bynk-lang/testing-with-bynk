@@ -4,3 +4,5 @@
 # fails if any other file in a variant differs from snippets/shop/.
 # Columns (tab-separated): <project under snippets/>	<own files, comma-separated, relative to the project>
 chapter-03/restates	tests/shop/restates.bynk
+chapter-01/broken	tests/shop/stock.bynk
+chapter-01/assert-helper	tests/shop/stock.bynk

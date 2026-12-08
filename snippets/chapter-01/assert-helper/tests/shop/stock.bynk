@@ -1,0 +1,15 @@
+suite shop.inventory
+
+// An assertion helper, as a vitest suite would have one.
+
+fn expectAccounted(left: Int, holding: Int, stocked: Int) -> () {
+	expect left + holding == stocked
+}
+
+case "a reservation moves stock from available to held" {
+	let _ <- Inventory(skuFrom("TST-0002")).restock(10)
+	let _ <- Inventory(skuFrom("TST-0002")).reserve(orderIdFrom("o1"), 3)
+	let left <- Inventory(skuFrom("TST-0002")).level()
+	let holding <- Inventory(skuFrom("TST-0002")).held()
+	expectAccounted(left, holding, 10)
+}

@@ -1,0 +1,17 @@
+Running tests...
+
+shop.inventory:
+  ✗ a reservation holds stock for its order
+    expect left == 3
+  expected: left == 3
+  actual:   7 == 3
+  at tests/shop/stock.bynk:11:9
+  ✗ a reservation moves stock from available to held
+    expect holding == 2 && left + holding == 10
+  at tests/shop/stock.bynk:21:9
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+2 passed, 2 failed.
