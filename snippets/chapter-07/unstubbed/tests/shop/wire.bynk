@@ -1,0 +1,16 @@
+suite shop.payments as integration
+
+consumes bynk { Response }
+
+// `Fetch` stubbed one context away: the gateway's binding calls it, the
+// payments suite doesn't. At v0.915.0 this compiles, and the stub never
+// reaches the binding.
+
+case "a 402 from the processor, stubbed from payments" {
+	env {
+		PAYMENTS_API_KEY = "sk_test"
+	}
+	stub Fetch.send(_) returns Ok(Response { status: 402, headers: Map.empty(), body: "" })
+	let r <- authorise.call(orderIdFrom("o1"), 2500) by Caller("shop.orders")
+	expect r is Err(PayError.Declined)
+}

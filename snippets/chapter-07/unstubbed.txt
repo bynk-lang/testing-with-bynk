@@ -1,0 +1,15 @@
+Running tests...
+
+shop.payments:
+  ✓ a charge the gateway approves
+  ✗ a charge with nothing stubbed
+    Error: bynk: Gateway.authorise is not stubbed, and the capability has no provider in this test
+  ✗ a 402 from the processor, stubbed from payments
+    Error: bynk: `Fetch.send` is not stubbed, and a test never reaches the network — add `stub Fetch.send(_) returns …`
+  ✓ contract fakeCharge
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+4 passed, 2 failed.

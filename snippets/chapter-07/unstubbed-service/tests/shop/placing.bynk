@@ -1,0 +1,13 @@
+suite shop.orders
+
+consumes shop.inventory { StockError }
+
+case "out of stock is a 409" {
+	stub Stock.reserve(_, _, _) returns Err(Insufficient)
+	let r <- api.PUT("/orders/:id", orderIdFrom("o4"), OrderLine {
+		sku: skuFrom("WDG-0001"),
+		qty: 3,
+		cents: 2500,
+	}) by Customer("alice")
+	expect r is Conflict(_)
+}

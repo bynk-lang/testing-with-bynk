@@ -1,0 +1,12 @@
+suite shop.payments
+
+consumes shop.gateway { GatewayError, Gateway }
+
+case "a retry after an outage is approved" {
+	stub Gateway.authorise(_, _) returns Err(GatewayError.Unavailable)
+	let first <- authorise.call(orderIdFrom("o1"), 2500) by Caller("shop.orders")
+	expect first is Err(PayError.Unavailable)
+	stub Gateway.authorise(_, _) returns Ok("auth_2")
+	let second <- authorise.call(orderIdFrom("o1"), 2500) by Caller("shop.orders")
+	expect second is Ok("auth_2")
+}

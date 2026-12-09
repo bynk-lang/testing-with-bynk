@@ -1,0 +1,7 @@
+suite shop.payments
+
+case "a captured payment shows as captured" {
+	stub Payment.view() returns PaymentView { status: "captured", order: "o1", cents: 2500 }
+	let p <- Payment("auth_1").view()
+	expect p.status == "captured"
+}

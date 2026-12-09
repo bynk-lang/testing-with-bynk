@@ -38,3 +38,4 @@ chapter-04/opaque-run.txt	test-fail	chapter-04/opaque
 chapter-05/failures.txt	test-fail	chapter-05/broken
 chapter-06/off-by-one.txt	test-fail	chapter-06/off-by-one
 chapter-06/wrong-limit.txt	test-fail	chapter-06/wrong-limit
+chapter-07/unstubbed.txt	test-fail	chapter-07/unstubbed

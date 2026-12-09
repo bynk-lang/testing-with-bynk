@@ -1,0 +1,14 @@
+suite shop.payments
+
+consumes shop.gateway { Gateway }
+
+case "a charge the gateway approves" {
+	stub Gateway.authorise(_, _) returns Ok("auth_1")
+	let r <- authorise.call(orderIdFrom("o1"), 2500) by Caller("shop.orders")
+	expect r is Ok("auth_1")
+}
+
+case "a charge with nothing stubbed" {
+	let r <- authorise.call(orderIdFrom("o1"), 2500) by Caller("shop.orders")
+	expect r is Ok(_)
+}
