@@ -5,6 +5,6 @@ shop.values:
     expect SkuCode.of("WDG-1") is Err(_)
   at src/shop/values.bynk:16:8
   ✓ doc example values.bynk:72
-  ✓ a sku code from a request is checked
+  ✓ a sku with one digit is accepted
 
 2 passed, 1 failed.

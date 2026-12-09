@@ -195,7 +195,7 @@ while IFS= read -r toml; do
     read -ra extra <<< "$flags"
     whole=""
     case " $flags " in *" --mutate "* | *" --format "*) whole=1 ;; esac
-    out2="$(cd "$again" && NO_COLOR=1 "$BYNK" test . "${extra[@]}" 2>&1)"
+    out2="$(cd "$again" && NO_COLOR=1 "$BYNK" test . ${extra[@]+"${extra[@]}"} 2>&1 < /dev/null)"
     rc2=$?
     if [ "$rc2" -ne 0 ]; then
       stale="$stale$t: bynk test $flags exited $rc2"$'\n'"$out2"$'\n'
