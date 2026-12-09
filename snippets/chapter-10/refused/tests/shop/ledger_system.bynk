@@ -4,8 +4,8 @@ suite shop.ledger as system {
 	case "the sales report reads the rows the read model holds" {
 		let seed = D1.seed(shop.ledger.Sales)
 		let s <- seed.run(
-			"INSERT INTO sales (order_id, sku, total, status) VALUES (?1, ?2, ?3, ?4)",
-			[Text("o1"), Text("WDG-0001"), Integer(5000), Text("placed")]
+			"INSERT INTO sales (order_id, sku, qty, total, customer, status) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+			[Text("o1"), Text("WDG-0001"), Integer(2), Integer(5000), Text("alice"), Text("placed")]
 		)
 		expect s is Ok(_)
 		let r <- api.GET("/sales/:sku", skuFrom("WDG-0001")) by Admin("root")

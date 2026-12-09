@@ -76,7 +76,7 @@ while IFS= read -r toml; do
       for c in "${codes[@]}"; do
         if ! printf '%s' "$out" | grep -q "error\[$c\]"; then
           ok=0
-          msg="expected error[$c]"
+          msg="${msg:+$msg; }expected error[$c]"
         fi
       done
     fi

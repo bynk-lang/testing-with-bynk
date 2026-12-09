@@ -29,15 +29,16 @@ describe("payments", () => {
 describe("ledger", () => {
   it("reports a sku's sales from the rows", async () => {
     await db.exec(
-      "INSERT INTO sales (order_id, sku, qty, cents, status) VALUES ('o9', 'WDG-0001', 2, 5000, 'placed')",
+      "INSERT INTO sales (order_id, sku, qty, cents, customer, status) VALUES ('o9', 'WDG-0001', 2, 5000, 'bob', 'placed')",
     );
     expect((await ledger.sales("WDG-0001")).orders).toBe(1);
   });
 
   it("loads books an older build stored", async () => {
-    // Written by hand to look like the old format, through the store's own
-    // client, which nothing in the type system ties to the old shape.
-    await books.storage.put("main", { orders: 2, units: 5, cents: 9000 });
+    // Written by hand to look like the old format, one key per total, through
+    // the store's own client, which nothing in the type system ties to the old
+    // shape.
+    await books.storage.put({ orders: 2, units: 5, cents: 9000 });
     expect(await books.totals("main")).toEqual({ orders: 2, units: 5, cents: 9000 });
   });
 });
