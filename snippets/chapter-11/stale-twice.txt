@@ -1,0 +1,39 @@
+Running tests...
+
+shop.inventory:
+  ✓ stock starts at zero and restocking adds to it
+  ✓ a reservation holds stock for its order, a release puts it back
+  ✓ reserving more than is available is refused and takes nothing
+  ✓ each sku has its own stock
+  ✓ reserving for the same order twice holds once
+  ✓ a committed hold is sold: releasing it afterwards returns nothing
+  ✓ a hold that is gone cannot be committed
+  ✓ a release is idempotent
+  ✗ releaseStale returns the holds made before the cutoff, and only those
+    expect holding == 3
+  expected: holding == 3
+  actual:   5 == 3
+  at tests/shop/inventory.bynk:92:9
+  ✓ restocking registers the sku in the catalogue, once
+  ✓ the sweeper releases a hold older than fifteen minutes
+  ✓ the sweeper leaves a fresh hold, and a sold one, alone
+  ✓ a delivery from the queue is stocked, and the sweeper can find it
+  ✓ a delivery that arrives twice is stocked once
+  ✓ the last unit can be reserved and sold, leaving none
+  ✓ a hold made at the cutoff itself is not yet stale
+InvariantViolation Inventory.available_non_negative { agent: 'Inventory', invariant: 'available_non_negative' }
+  ✓ a record with negative stock cannot be committed onwards
+  ✓ only a reservation takes stock out of what is available
+  ✓ only a restock, a delivery or a release puts stock back
+  ✓ committing a hold sells it without touching what is available
+  ✗ stock is never made from nothing
+    history property failed after 1 runs (seed 0x7857f5a7)
+  shrunk sequence:  [Restock(1), Reserve("f", 1), ReleaseStale(Instant.fromEpochMillis(1)), ReleaseStale(Instant.fromEpochMillis(1))]
+  expect run.all((s) => {
+  reproduce: bynk test tests/shop/inventory.bynk --seed 0x7857f5a7
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+21 passed, 2 failed.

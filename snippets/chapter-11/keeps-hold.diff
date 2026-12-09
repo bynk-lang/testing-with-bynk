@@ -1,0 +1,14 @@
+--- a/src/shop/inventory.bynk
++++ b/src/shop/inventory.bynk
+@@ -105,10 +105,7 @@
+ 		let held <- holds.get(orderRef(order))
+ 		match held {
+ 			None => Err(NoHold),
+-			Some(_) => {
+-				let _ <- holds.remove(orderRef(order))
+-				Ok(())
+-			},
++			Some(_) => Ok(()),
+ 		}
+ 	}
+ 

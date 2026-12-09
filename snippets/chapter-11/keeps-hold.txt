@@ -1,0 +1,35 @@
+Running tests...
+
+shop.inventory:
+  ✓ stock starts at zero and restocking adds to it
+  ✓ a reservation holds stock for its order, a release puts it back
+  ✓ reserving more than is available is refused and takes nothing
+  ✓ each sku has its own stock
+  ✓ reserving for the same order twice holds once
+  ✗ a committed hold is sold: releasing it afterwards returns nothing
+    expect after == 7
+  expected: after == 7
+  actual:   10 == 7
+  at tests/shop/inventory.bynk:57:9
+  ✓ a hold that is gone cannot be committed
+  ✓ a release is idempotent
+  ✓ releaseStale returns the holds made before the cutoff, and only those
+  ✓ restocking registers the sku in the catalogue, once
+  ✓ the sweeper releases a hold older than fifteen minutes
+  ✓ the sweeper leaves a fresh hold, and a sold one, alone
+  ✓ a delivery from the queue is stocked, and the sweeper can find it
+  ✓ a delivery that arrives twice is stocked once
+  ✓ the last unit can be reserved and sold, leaving none
+  ✓ a hold made at the cutoff itself is not yet stale
+InvariantViolation Inventory.available_non_negative { agent: 'Inventory', invariant: 'available_non_negative' }
+  ✓ a record with negative stock cannot be committed onwards
+  ✓ only a reservation takes stock out of what is available
+  ✓ only a restock, a delivery or a release puts stock back
+  ✓ committing a hold sells it without touching what is available
+  ✓ stock is never made from nothing
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+22 passed, 1 failed.

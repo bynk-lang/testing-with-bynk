@@ -44,3 +44,5 @@ chapter-08/moved-log.txt	test-fail	chapter-08/moved-log
 chapter-08/traced.txt	test-fail	chapter-08/traced
 chapter-10/view-total.txt	test-fail	chapter-10/view-total
 chapter-10/view-total-accepted.txt	test	chapter-10/view-total-accepted
+chapter-11/keeps-hold.txt	test-fail	chapter-11/keeps-hold
+chapter-11/stale-twice.txt	test-fail	chapter-11/stale-twice

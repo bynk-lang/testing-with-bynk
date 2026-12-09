@@ -220,7 +220,7 @@ On the `Order` agent, in `shop.orders`:
 #code-listing(
   [The order's transitions],
   source-between(
-    read(shop + "src/shop/orders.bynk"), "agent Order", last: "\t\told.status is Cancelled implies new.status is Cancelled",
+    read(shop + "src/shop/orders.bynk"), "agent Order", last: "\t\t!(old.line is None) implies (new.line == old.line && new.owner == old.owner)",
   ),
   lang: "bynk",
 )
@@ -256,10 +256,10 @@ else, so it can't say which handler moved them. A history can, and it can say
 
 That gives the test for a history. If its predicate mentions only `s.old` and
 `s.new`, it is a transition, and it is weaker as a history: a sample in the
-test run instead of a rule at every commit. By that test the shop's two
-`History[Order]` properties, from the guide's chapter 6, are transitions
-written as samples. Chapter 11 takes histories in full, and what a run can and
-can't prove.
+test run instead of a rule at every commit. The shop used to have two
+`History[Order]` properties like that; they are now the last two transitions
+in the listing above. Chapter 11 takes histories in full, and what a run can
+and can't prove.
 
 == A named scenario: a case <ix-03-case>
 
