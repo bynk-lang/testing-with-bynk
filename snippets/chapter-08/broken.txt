@@ -7,12 +7,15 @@ shop.orders:
   ✗ a declined card releases the stock and rejects the order
     expect Stock.release called once
   at tests/shop/placing.bynk:43:9
+  ✗ a processor that cannot be asked is a 503, and the stock goes back
+    expect Stock.release called once
+  at tests/shop/placing.bynk:54:9
   ✗ each order is charged its own total
     expect charges.any((c) => c.amount == 7500)
-  at tests/shop/placing.bynk:59:9
+  at tests/shop/placing.bynk:66:9
 
 shop.values:
   ✓ doc example values.bynk:13
   ✓ doc example values.bynk:72
 
-2 passed, 3 failed.
+2 passed, 4 failed.

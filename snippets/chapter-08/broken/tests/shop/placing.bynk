@@ -47,6 +47,13 @@ case "a declined card releases the stock and rejects the order" {
 	expect o.status == Rejected
 }
 
+case "a processor that cannot be asked is a 503, and the stock goes back" {
+	stub Pay.authorise(_, _) returns Err(Unavailable)
+	let r <- api.PUT("/orders/:id", orderIdFrom("o3"), widgets()) by Customer("alice")
+	expect r is ServiceUnavailable(_)
+	expect Stock.release called once
+}
+
 case "each order is charged its own total" {
 	let _ <- api.PUT("/orders/:id", orderIdFrom("o8"), widgets()) by Customer("alice")
 	let _ <- api.PUT("/orders/:id", orderIdFrom("o9"), OrderLine {

@@ -3,12 +3,19 @@ import { placeOrder } from "../src/orders";
 
 // Hand-made spies for the two services the handler calls, passed in so the
 // test can see every call.
+type Held = { ok: true } | { ok: false; error: "insufficient" | "no-hold" };
+type Charged = { ok: true; value: string } | { ok: false; error: "declined" | "unavailable" };
+
 const stock = {
-  reserve: vi.fn(async () => ({ ok: true })),
-  commit: vi.fn(async () => ({ ok: true })),
-  release: vi.fn(async () => 10),
+  reserve: vi.fn(async (_sku: string, _order: string, _qty: number): Promise<Held> => ({ ok: true })),
+  commit: vi.fn(async (_sku: string, _order: string): Promise<Held> => ({ ok: true })),
+  release: vi.fn(async (_sku: string, _order: string): Promise<number> => 10),
 };
-const pay = { authorise: vi.fn(async () => ({ ok: true, value: "auth_1" })) };
+const pay = {
+  authorise: vi.fn(
+    async (_order: string, _cents: number): Promise<Charged> => ({ ok: true, value: "auth_1" }),
+  ),
+};
 const log = { error: vi.fn(), info: vi.fn() };
 
 beforeEach(() => vi.clearAllMocks());
