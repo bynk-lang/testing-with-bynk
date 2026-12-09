@@ -1,0 +1,10 @@
+suite shop.payments
+
+consumes bynk { Secret, Secrets }
+
+case "the fake processor needs no network" {
+	stub Secrets.get("PAYMENTS_PROCESSOR") returns Some(Secret.of("fake"))
+	let r <- authorise.call(orderIdFrom("o1"), 2500) by Caller("shop.orders")
+	expect r is Ok("fake_o1")
+	expect Fetch.send never called
+}

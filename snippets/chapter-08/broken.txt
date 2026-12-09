@@ -1,0 +1,21 @@
+Running tests...
+
+shop.orders:
+  ✗ a placed order reserves the stock, charges the total, then commits
+    expect Pay.authorise called once with amount == 7500
+  at tests/shop/placing.bynk:34:9
+  ✗ a declined card releases the stock and rejects the order
+    expect Stock.release called once
+  at tests/shop/placing.bynk:43:9
+  ✗ a processor that cannot be asked is a 503, and the stock goes back
+    expect Stock.release called once
+  at tests/shop/placing.bynk:54:9
+  ✗ each order is charged its own total
+    expect charges.any((c) => c.amount == 7500)
+  at tests/shop/placing.bynk:66:9
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+2 passed, 4 failed.

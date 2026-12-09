@@ -1,0 +1,13 @@
+Running tests...
+
+shop.payments:
+  ✗ a processor that cannot be reached is unavailable, not declined
+    expect Logger.error called with msg == "processor unavailable for o1"
+  at tests/shop/charges.bynk:10:9
+  ✓ contract fakeCharge
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+3 passed, 1 failed.

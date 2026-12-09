@@ -19,3 +19,6 @@ chapter-07/rhs-type	fail	bynk.stub.rhs_type
 chapter-07/stub-late	fail	bynk.parse.clause_after_statement
 chapter-07/agent-returns	fail	bynk.stub.agent_stub
 chapter-07/unstubbed-service	fail	bynk.tier.cross_context_needs_system
+chapter-08/not-consumed	fail	bynk.observe.not_a_seam
+chapter-09/advance-int	fail	bynk.test.advance_not_duration
+chapter-09/after-int	fail	bynk.stub.after_type

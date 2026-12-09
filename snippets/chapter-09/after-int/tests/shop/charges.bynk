@@ -1,0 +1,9 @@
+suite shop.payments
+
+consumes shop.gateway { Gateway }
+
+case "a processor that does not answer in time is unavailable" {
+	stub Gateway.authorise(_, _) returns Ok("auth_late") after 30
+	let r <- authorise.call(orderIdFrom("o1"), 2500) by Caller("shop.orders")
+	expect r is Err(PayError.Unavailable)
+}
