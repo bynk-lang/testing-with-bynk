@@ -39,3 +39,6 @@ chapter-05/failures.txt	test-fail	chapter-05/broken
 chapter-06/off-by-one.txt	test-fail	chapter-06/off-by-one
 chapter-06/wrong-limit.txt	test-fail	chapter-06/wrong-limit
 chapter-07/unstubbed.txt	test-fail	chapter-07/unstubbed
+chapter-08/broken.txt	test-fail	chapter-08/broken
+chapter-08/moved-log.txt	test-fail	chapter-08/moved-log
+chapter-08/traced.txt	test-fail	chapter-08/traced

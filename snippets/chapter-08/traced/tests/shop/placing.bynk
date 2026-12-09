@@ -1,0 +1,38 @@
+suite shop.orders
+
+consumes shop.inventory { HoldError, StockError }
+consumes shop.payments { PayError }
+
+// The other contexts, stubbed for every case in this file: each call the `api`
+// service can make to them is answered here, as a sold-through order would
+// be, and a case that needs another answer stubs it again.
+stub Stock.reserve(_, _, _) returns Ok(())
+
+stub Stock.commit(_, _) returns Ok(())
+
+stub Stock.release(_, _) returns 10
+
+stub Stock.restock(_, _) returns 10
+
+stub Stock.level(_) returns 10
+
+stub Pay.authorise(_, _) returns Ok("auth_1")
+
+fn widgets() -> OrderLine {
+	OrderLine {
+		sku: skuFrom("WDG-0001"),
+		qty: 3,
+		cents: 2500,
+	}
+}
+
+case "a placed order reserves the stock, charges the total, then commits" {
+	let r <- api.PUT("/orders/:id", orderIdFrom("o1"), widgets()) by Customer("alice")
+	expect r is Created(v)
+	expect Stock.reserve before Pay.authorise
+	expect Pay.authorise before Stock.commit
+	expect trace(Pay.authorise) == []
+	expect Pay.authorise called once with amount == 7500
+	expect Stock.release never called
+	expect Events.emit[OrderPlaced] called once
+}

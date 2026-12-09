@@ -2,3 +2,5 @@
 # Columns (tab-separated), paths relative to snippets/:
 #   <output .diff>	<from project>	<to project>	<file in project>	<hunks>
 # <hunks> is "all" or a comma-separated list of 1-based hunk numbers.
+chapter-08/broken.diff	shop	chapter-08/broken	src/shop/orders.bynk	all
+chapter-08/moved-log.diff	shop	chapter-08/moved-log	src/shop/payments.bynk	all

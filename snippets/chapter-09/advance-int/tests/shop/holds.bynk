@@ -1,0 +1,11 @@
+suite shop.inventory
+
+consumes bynk { Clock }
+
+case "a hold made at the cutoff itself is not yet stale" {
+	let _ <- Inventory(skuFrom("TST-0017")).restock(10)
+	advance Clock by 3000
+	let _ <- Inventory(skuFrom("TST-0017")).reserve(orderIdFrom("o1"), 2)
+	let units <- Inventory(skuFrom("TST-0017")).releaseStale(Instant.fromEpochMillis(3000))
+	expect units == 0
+}

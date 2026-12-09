@@ -1,0 +1,14 @@
+Running tests...
+
+shop.orders:
+  ✗ a placed order reserves the stock, charges the total, then commits
+    expect trace(Pay.authorise) == []
+  expected: trace(Pay.authorise) == []
+  actual:   [{"order":"o1","amount":2500}] == []
+  at tests/shop/placing.bynk:34:9
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+2 passed, 1 failed.
