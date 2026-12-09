@@ -2,8 +2,8 @@ suite shop.values
 
 // Restates `Quantity`'s refinement, and at 0.915.0 is not flagged:
 // `bynk.property.restates_refinement` reads only `Positive` and
-// `NonNegative` (bynk-lang/bynk#5261). When the check learns `InRange`, this becomes a `warn` or
-// `fail` row in EXPECTATIONS.tsv.
+// `NonNegative` (bynk-lang/bynk#5261). When the check learns `InRange`,
+// this becomes a `warn` or `fail` row in EXPECTATIONS.tsv.
 
 property "every quantity is at least one" {
 	for all q: Quantity {

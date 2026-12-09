@@ -205,9 +205,9 @@ A claim the type already makes. `for all q: Quantity { expect q >= 1 }` passes
 every time, because the generator only draws quantities. The compiler flags the
 plainest cases as `bynk.property.restates_refinement`, but the check is
 narrow: at #book-meta.bynk-version it knows only `Positive` and
-`NonNegative`, and the one above, over a range, slips through it. The
+`NonNegative`, and the one above, over a range, slips through it (#5261). The
 book's `chapter-05/restates-range` project holds that claim, and the build
-checks that it is still accepted (#5261). If the claim is a
+checks that it is still accepted. If the claim is a
 refinement, it is proved already.
 
 A claim about one call's result. `total(l)` is `qty * cents` whenever it is
