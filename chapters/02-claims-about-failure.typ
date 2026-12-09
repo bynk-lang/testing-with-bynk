@@ -255,7 +255,7 @@ A fault carries nothing. `faults` can't claim what the fault said, only that
 there was one, so a case that wants to know _why_ a call faulted has only the
 observations around it (chapter 8) and, for a refused commit, `violates`. And
 a fault can't be claimed across the wire: at `system` it arrives as an empty
-`500`, and chapter 12 asserts the response instead.
+`500`.
 
 Cases are claims about the values you chose. The next chapter asks, of every
 claim in this part, whether a case is the right place for it.
