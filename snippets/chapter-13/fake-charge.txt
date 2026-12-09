@@ -1,12 +1,11 @@
 bynk test: running the unmutated suites first
-[1/7] src/shop/payments.bynk:66:39 `>` → `>=`: survived
+[1/7] src/shop/payments.bynk:66:39 `>` → `>=`: killed
 [2/7] src/shop/payments.bynk:67:66 `>` → `>=`: survived
 [3/7] src/shop/payments.bynk:68:42 `<=` → `<`: survived
 [4/7] src/shop/payments.bynk:69:58 `==` → `!=`: killed
 [5/7] src/shop/payments.bynk:71:5 `cents > 100000` → `true`: killed
 [6/7] src/shop/payments.bynk:71:5 `cents > 100000` → `false`: killed
 [7/7] src/shop/payments.bynk:71:11 `>` → `>=`: killed
-mutation: 7 mutants, 4 killed, 3 survived, 0 not covered by any suite, 0 invalid (score 57%)
-  SURVIVED  src/shop/payments.bynk:66:39  shop.payments.fakeCharge  `>` → `>=`
+mutation: 7 mutants, 5 killed, 2 survived, 0 not covered by any suite, 0 invalid (score 71%)
   SURVIVED  src/shop/payments.bynk:67:66  shop.payments.fakeCharge  `>` → `>=`
   SURVIVED  src/shop/payments.bynk:68:42  shop.payments.fakeCharge  `<=` → `<`
