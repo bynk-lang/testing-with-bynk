@@ -11,7 +11,7 @@ shop.orders:
     expect Stock.release called once
   at tests/shop/placing.bynk:54:9
   ✗ each order is charged its own total
-    expect charges.any((c) => c.amount == 7500)
+    expect charges.any((c) => c.order == orderIdFrom("o8") && c.amount == 7500)
   at tests/shop/placing.bynk:66:9
 
 shop.values:
