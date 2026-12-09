@@ -5,6 +5,11 @@ import { Inventory } from "../src/inventory";
 // The model: what the test believes the stock should be.
 type Model = { available: number; held: Map<string, number>; stocked: number };
 
+// Checked after every command: stock never exceeds what came in.
+async function neverFromNothing(m: Model, inv: Inventory) {
+  if ((await inv.level()) > m.stocked) throw new Error("stock from nothing");
+}
+
 class Restock implements fc.AsyncCommand<Model, Inventory> {
   constructor(readonly qty: number) {}
   check = () => true;
@@ -12,7 +17,7 @@ class Restock implements fc.AsyncCommand<Model, Inventory> {
     await inv.restock(this.qty);
     m.available += this.qty;
     m.stocked += this.qty;
-    if ((await inv.level()) > m.stocked) throw new Error("stock from nothing");
+    await neverFromNothing(m, inv);
   }
   toString = () => `restock(${this.qty})`;
 }
@@ -26,6 +31,7 @@ class Reserve implements fc.AsyncCommand<Model, Inventory> {
       m.available -= this.qty;
       m.held.set(this.order, this.qty);
     }
+    await neverFromNothing(m, inv);
   }
   toString = () => `reserve(${this.order}, ${this.qty})`;
 }
@@ -38,6 +44,7 @@ class Release implements fc.AsyncCommand<Model, Inventory> {
     m.available += m.held.get(this.order) ?? 0;
     m.held.delete(this.order);
     if ((await inv.level()) !== m.available) throw new Error("released wrongly");
+    await neverFromNothing(m, inv);
   }
   toString = () => `release(${this.order})`;
 }
