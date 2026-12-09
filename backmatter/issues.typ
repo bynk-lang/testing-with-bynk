@@ -43,7 +43,7 @@ partly so that they can be fixed first.
       [5255], [A failed observation reports only its clause, not the calls that were recorded.], [8], [Fixed in 0.923.1],
       [5205], [A case-scoped `D1` stub in a suite whose helpers name another context's type fails `tsc`.], [9], [Fixed in 0.923.1],
       [5206], [A case hangs when it observes a capability after `within` times out on a stub one provider down.], [9], [Fixed in 0.923.1],
-      [5157], [`seed` takes only a raw JSON record, unchecked until the instance loads it; main adds a typed record of an earlier version, checked against the lock.], [10], [Fixed in 0.923.1],
+      [5157], [`seed` takes only a raw JSON record, unchecked until the instance loads it; 0.923.1 adds a typed record of an earlier version, checked against the lock.], [10], [Fixed in 0.923.1],
       [5262], [A history property draws each call's arguments on their own, so a call that names what an earlier call made, such as releasing a reserved order, is almost never generated.], [11], [Fixed in 0.923.1],
       [5189], [A case can open a WebSocket only as a `Bearer` caller, at any tier, so an `Oidc` or cookie socket is tested by joining its agent directly.], [12], [Fixed in 0.923.1],
       [5264], [Below `system`, the `expect` after a `Wire` or failure-principal call suggests consuming `CallOutcome`, the wrong type.], [12], [Open],

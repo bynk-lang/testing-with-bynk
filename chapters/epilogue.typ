@@ -36,9 +36,9 @@ the runner drew. A green run says that the runner found no counterexample in
 the values it tried, with the seed it used. It doesn't say there is none.
 Chapter 5's filter that let nothing through passed at
 #book-meta.bynk-version having checked nothing. Chapter 11's history property
-passed sixty runs in which no `commit` or `release` ever named an order an
-earlier `reserve` had held. Neither run was lying. Both sampled somewhere the
-bug wasn't, and neither said so.
+passed sixty runs in which a `commit` or `release` almost never named an order
+an earlier `reserve` had held. Neither run was lying, and neither said what it
+hadn't tried.
 
 So read a sampling rung's pass with its sample in mind. A property over
 `Quantity` has drawn from a domain the type made small. A history over the
