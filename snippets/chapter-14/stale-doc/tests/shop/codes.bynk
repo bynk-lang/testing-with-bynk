@@ -1,0 +1,5 @@
+suite shop.values
+
+case "a sku code from a request is checked" {
+	expect SkuCode.of("WDG-0001") is Ok(_)
+}

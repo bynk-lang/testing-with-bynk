@@ -38,3 +38,5 @@ chapter-11/keeps-hold	src/shop/inventory.bynk,SEED
 chapter-11/restates	tests/shop/history.bynk
 chapter-11/stale-twice	src/shop/inventory.bynk,SEED
 chapter-12/refused	tests/shop/notices.bynk,tests/shop/notices_system.bynk
+chapter-13/uncovered	tests/shop/orders.bynk
+chapter-14/stale-doc	src/shop/values.bynk,tests/shop/codes.bynk

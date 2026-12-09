@@ -8,3 +8,4 @@ chapter-10/view-total.diff	shop	chapter-10/view-total	src/shop/orders.bynk	all
 chapter-10/view-total-snapshot.diff	shop	chapter-10/view-total-accepted	snapshots/tests/shop/orders.snap.json	all
 chapter-11/keeps-hold.diff	shop	chapter-11/keeps-hold	src/shop/inventory.bynk	all
 chapter-11/stale-twice.diff	shop	chapter-11/stale-twice	src/shop/inventory.bynk	all
+chapter-14/stale-doc.diff	shop	chapter-14/stale-doc	src/shop/values.bynk	all

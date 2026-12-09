@@ -1,0 +1,10 @@
+Running tests...
+
+shop.values:
+  ✗ doc example values.bynk:13
+    expect SkuCode.of("WDG-1") is Err(_)
+  at src/shop/values.bynk:16:8
+  ✓ doc example values.bynk:72
+  ✓ a sku code from a request is checked
+
+2 passed, 1 failed.

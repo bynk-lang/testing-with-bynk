@@ -25,6 +25,13 @@
 # SEED (one hex number, such as 0x5eed), and the gate passes it as
 # `bynk test . --seed`, as the reproduce line in the report would.
 #
+# A chapter that quotes a run with other flags, such as `--coverage` or
+# `--mutate --only <decl>`, lists it as kind `run`, with the flags in a sixth
+# column. Once the project's own run passes, the gate runs it again with those
+# flags, which must exit 0, and compares the part quoted. A `--mutate` or
+# `--format` run has no `Running tests...` line: its part is taken from the
+# whole output.
+#
 # A project whose adapter binding is TypeScript can also test the binding as
 # TypeScript, in tests/bindings/*.test.cjs, against the out/out-js/ build that
 # `bynk test` leaves behind. Those run with `node --test` after the suite
@@ -56,6 +63,25 @@ transcripts_of() {
   awk -F'\t' -v p="$1" \
     '$0 !~ /^[[:space:]]*(#|$)/ && ($2 == "test" || $2 == "test-fail") && $3 == p { print $1 "\t" $4 "\t" $5 }' \
     "$TRANSCRIPTS"
+}
+
+# The `run` transcripts quoted from a project: the path, the first and last
+# lines of the part quoted, and the flags, separated by the unit separator
+# (0x1f), since `read` would merge two tabs around an empty field.
+runs_of() {
+  awk -F'\t' -v p="$1" \
+    '$0 !~ /^[[:space:]]*(#|$)/ && $2 == "run" && $3 == p { print $1 "\037" $4 "\037" $5 "\037" $6 }' \
+    "$TRANSCRIPTS"
+}
+
+# What `bynk test` printed, without Node's SQLite warning, from its
+# `Running tests...` line (or all of it, if $2 is set).
+run_part() {
+  if [ -n "${2:-}" ]; then
+    printf '%s\n' "$1"
+  else
+    printf '%s\n' "$1" | sed -n '/^Running tests\.\.\.$/,$p'
+  fi | grep -vE '^\(node:[0-9]+\) ExperimentalWarning: SQLite is an experimental feature|^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)$'
 }
 
 # Whether the project's quoted run is one that is meant to fail.
@@ -160,6 +186,26 @@ while IFS= read -r toml; do
       stale="$stale$t: the quoted run no longer matches"$'\n'"$d"$'\n'
     fi
   done < <(transcripts_of "$rel")
+  while IFS=$'\037' read -r t from to flags; do
+    [ -n "$t" ] || continue
+    quoted=$((quoted + 1))
+    again="$work/run"
+    rm -rf "$again" && mkdir -p "$again" && cp -R "$dir/." "$again/"
+    rm -rf "$again/out" "$again/out-js"
+    read -ra extra <<< "$flags"
+    whole=""
+    case " $flags " in *" --mutate "* | *" --format "*) whole=1 ;; esac
+    out2="$(cd "$again" && NO_COLOR=1 "$BYNK" test . "${extra[@]}" 2>&1)"
+    rc2=$?
+    if [ "$rc2" -ne 0 ]; then
+      stale="$stale$t: bynk test $flags exited $rc2"$'\n'"$out2"$'\n'
+    elif [ ! -f "$SNIPPETS/$t" ]; then
+      stale="$stale$t: listed in TRANSCRIPTS.tsv but missing"$'\n'
+    elif ! d="$(diff -u --label "$t (quoted)" --label "$t (bynk test $flags)" \
+      "$SNIPPETS/$t" <(part_of "$(run_part "$out2" "$whole")" "$from" "$to"))"; then
+      stale="$stale$t: the quoted run no longer matches"$'\n'"$d"$'\n'
+    fi
+  done < <(runs_of "$rel")
   if [ -n "$stale" ]; then
     printf 'FAIL    %-42s %s\n' "$rel" "transcript out of date"
     printf '%s' "$stale" | sed 's/^/          | /'
@@ -172,7 +218,7 @@ done < <(find "$SNIPPETS" -name bynk.toml | sort)
 # A `test` row for a project this loop never ran is checking nothing.
 while IFS=$'\t' read -r t k p _; do
   case "$t" in '' | \#*) continue ;; esac
-  case "$k" in test | test-fail) ;; *) continue ;; esac
+  case "$k" in test | test-fail | run) ;; *) continue ;; esac
   if ! printf '%s' "$seen" | grep -qxF "$p"; then
     printf 'FAIL    %-42s %s\n' "$t" "TRANSCRIPTS.tsv names $p, which has no tests/ to run"
     fail=1
