@@ -2,6 +2,7 @@ shop.payments:
   ✓ a charge within the limit is approved
   ✓ a charge over 1,000.00 is declined
   ✓ the limit itself is approved
+  ✓ the fake refuses a charge of nothing
   ✓ without the fake, a charge goes to the gateway with the order as its reference
   ✓ a card the processor declines is declined
   ✓ a processor that cannot be reached is unavailable, not declined

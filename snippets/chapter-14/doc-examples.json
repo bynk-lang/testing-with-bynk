@@ -1,0 +1,29 @@
+{
+  "passed": 2,
+  "failed": 0,
+  "suites": [
+    {
+      "name": "shop.values",
+      "kind": "unit",
+      "cases": [
+        {
+          "name": "doc example values.bynk:13",
+          "outcome": "pass",
+          "tier": "unit",
+          "origin": "doc"
+        },
+        {
+          "name": "doc example values.bynk:72",
+          "outcome": "pass",
+          "tier": "unit",
+          "origin": "doc"
+        }
+      ]
+    }
+  ],
+  "snapshots": {
+    "written": 0,
+    "updated": 0,
+    "obsolete": 0
+  }
+}

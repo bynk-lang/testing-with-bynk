@@ -1,0 +1,11 @@
+--- a/src/shop/values.bynk
++++ b/src/shop/values.bynk
+@@ -3,7 +3,7 @@
+ ---
+ What a sku looks like, shared by `SkuCode` and `Sku` so the two cannot drift.
+ ---
+-const SkuPattern: String = "[A-Z]{3}-[0-9]{4}"
++const SkuPattern: String = "[A-Z]{3}-[0-9]{1,4}"
+ 
+ ---
+ The text of a stock-keeping unit: three capital letters for the product

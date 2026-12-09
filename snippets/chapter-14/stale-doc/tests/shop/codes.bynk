@@ -1,0 +1,6 @@
+suite shop.values
+
+// The change's own case: a sku may now have fewer than four digits.
+case "a sku with one digit is accepted" {
+	expect SkuCode.of("WDG-1") is Ok(_)
+}

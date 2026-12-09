@@ -31,6 +31,10 @@ shop.orders:
   ✓ an order over 100,000.00 is refused before any stock is touched
   ✓ a busy order faults the request before any stock is reserved
   ✓ each order is charged its own total
+  ✓ an order id already used is refused, and nothing is reserved again
+  ✓ the customer who placed an order sees it, and can cancel it once
+  ✓ someone else's order can't be cancelled, and its stock stays sold
+  ✓ an admin restocks a sku
   ✓ a visitor sees only whether a product is in stock
   ✓ a visitor sees a product with none left as sold out
   ✓ a sku from a request is checked, and the line built from it is valid
@@ -41,4 +45,4 @@ shop.values:
   ✓ doc example values.bynk:13
   ✓ doc example values.bynk:72
 
-23 passed, 1 failed.
+27 passed, 1 failed.

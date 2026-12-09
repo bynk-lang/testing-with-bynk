@@ -1,5 +1,5 @@
 # Transcripts the chapters quote from running code.
-# Columns (tab-separated): <transcript under snippets/>	<test|test-fail|http|emit|plan>	<project under snippets/>
+# Columns (tab-separated): <transcript under snippets/>	<test|test-fail|run|http|emit|plan>	<project under snippets/>
 # and, for emit only: 	<target>	<path under out/>[	<from>[	<to>]]
 #
 # test: the `bynk test .` output of the project, from its `Running tests...`
@@ -10,6 +10,10 @@
 # result they belong to (bynk-lang/bynk#5219).
 # test-fail: the same, for a run that is meant to fail, so a chapter can print a
 # failure report. The project must build and `bynk test` must exit 1.
+# run: a run of `bynk test .` with the flags in a sixth column, such as
+# `--coverage` or `--mutate --only shop.payments.fakeCharge`, after <from> and
+# <to> (either may be empty). It must exit 0. A `--mutate` or `--format` run
+# is quoted from its whole output, since it has no `Running tests...` line.
 # http: `curl` requests against `bynk dev` serving the project, each followed by
 # the status and body it answers with (the status alone for an empty body). A body may wrap onto indented
 # continuation lines; the gate strips each one's indentation and joins them with
@@ -46,3 +50,8 @@ chapter-10/view-total.txt	test-fail	chapter-10/view-total
 chapter-10/view-total-accepted.txt	test	chapter-10/view-total-accepted
 chapter-11/keeps-hold.txt	test-fail	chapter-11/keeps-hold
 chapter-11/stale-twice.txt	test-fail	chapter-11/stale-twice
+chapter-13/uncovered.txt	run	chapter-13/uncovered	  src/shop/orders.bynk     ▓▓▓▓▓▓··   77%   (86/112 lines)  uncovered: 12, 20, 200, 202-203, 241, 305-309, 313, 318-327, 333, 347-349	  src/shop/orders.bynk     ▓▓▓▓▓▓··   77%   (86/112 lines)  uncovered: 12, 20, 200, 202-203, 241, 305-309, 313, 318-327, 333, 347-349	--coverage
+chapter-13/coverage.txt	run	shop	Coverage	  total                    ▓▓▓▓▓▓▓·   93%   (472/509 lines)	--coverage
+chapter-13/fake-charge.txt	run	shop			--mutate --only shop.payments.fakeCharge
+chapter-14/doc-examples.json	run	shop			--format json --suite shop.values
+chapter-14/stale-doc.txt	test-fail	chapter-14/stale-doc
