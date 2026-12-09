@@ -65,7 +65,8 @@ The change came with its own case, that a one-digit sku is accepted, and it
 passes. The failing line is the documentation's, not a test file's. The prose above
 the fence still says four digits, and no tool checks prose, but the example
 that showed it is now a failure in CI, which is usually enough to make someone
-read the paragraph again. An example that can't go stale is worth writing for
+read the paragraph again. An example that can't go stale silently is worth
+writing for
 every type whose rules a reader has to know: the refinements, the parsers,
 the commons functions other contexts call.
 
@@ -117,18 +118,22 @@ writes for the ledger names `Sku` without `uses shop.values`, so it doesn't
 check, and it writes none for the orders context (#5204, fixed on Bynk's
 main branch). On the returns desk it also passes the wrong type of headers to
 the streamed photo route (#5272). The shop's CI runs the smoke step with
-`continue-on-error` and a comment that names the issue, so the step turns
-green on its own the day the pin moves past the fix.
+`continue-on-error` and a comment that names the issue. When the pin moves
+past the fix, someone has to take `continue-on-error` off, so that the smoke
+becomes a gate rather than a step whose failures nobody sees. The comment is
+there to be found by whoever moves the pin.
 
 == Against a running system <ix-14-against-a-running-system>
 
 A `system` suite runs the Workers in process, with the platform's doubles. It
-can't show what only the real runtime does: real Durable Objects, real
-bindings, the real `wrangler dev`. `bynk test --against dev` sends the same
-`system` cases to a `bynk dev` the runner starts for the run, and stops it
-afterwards. A deployment named under `[test.targets]` in `bynk.toml` is the
-next step: `--against preview` runs the cases against it, with its secrets
-read from the environment. `--against` never takes a bare URL, and refuses a
+can't show what only the real runtime does. `bynk test --against dev` sends
+the same `system` cases to a `bynk dev` the runner starts for the run, and
+stops it afterwards. That is the real runtime, workerd, and the real Worker
+entry points, but `wrangler dev`'s local simulations of Durable Object
+storage, KV, D1 and queues, not Cloudflare's own. A deployment named under
+`[test.targets]` in `bynk.toml` is the step that reaches real bindings:
+`--against preview` runs the cases against it, with its secrets read from the
+environment. `--against` never takes a bare URL, and refuses a
 target marked `production = true`.
 
 A real runtime keeps state. The in-process tier starts each case empty; a
@@ -150,23 +155,22 @@ The shop's cross-Worker case, rewritten for it:
 )
 
 `run.id` is new for each `--against` run and `"local"` in process, so the
-order id is one no earlier run used. The stock is checked against what the
+order id is one no earlier run used. An interpolated string isn't a literal,
+so it is checked as a `Label` before it becomes an order id. The stock is checked against what the
 restock returned rather than a fixed level, because the deployment's stock is
-whatever the last run left. And a read that comes too soon after a write is
-retried: a failing `expect` re-runs the safe requests before it until it
+whatever the last run left. That still assumes one run against the target at
+a time. Two pull requests running `--against preview` together restock the
+same sku, and one's order can land between the other's restock and its read,
+so a pipeline serialises its runs per target. And a read that comes too soon
+after a write is retried: a failing `expect` re-runs the safe requests before it until it
 holds or `--settle` runs out, five seconds by default, and the report counts
 the retries.
 
 Some cases can't run remotely at all. A deployment answers only on its public
-routes.
-
-#compiler-message[
-[bynk.test.remote_unsupported_call] Error: case `"with no processor configured,
-a charge fails closed over the wire"` addresses the `on call` service
-`shop.payments.authorise`, which a run against a real runtime can't honour \
-Note 1: an `on call` service is internal to a deployment, and each call is
-signed for one caller; drive it through an `http` route
-]
+routes, so a case that calls an `on call` service, as the payments `system`
+cases call `shop.payments.authorise`, is refused before anything runs. The
+error names the case and the service, and says to drive it through an `http`
+route instead.
 
 A case that moves the clock, seeds a database, delivers a queue message or
 runs a cron handler is refused the same way. `--skip-unsupported` skips each

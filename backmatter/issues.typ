@@ -53,6 +53,7 @@ before Bynk 1.0 partly so that they can be fixed first.
       [5271], [Against a target, an `Oidc` case fails at run time with a message about an in-process Worker, rather than being refused as unsupported.], [14], [Open],
       [5272], [`--smoke` passes `RequestHeaders` to a streamed upload route, which takes `UploadHeaders`.], [14], [Open],
       [5274], [A case can't claim by name that a function refused its `requires`: `violates` takes only an agent's rules.], [13], [Open],
+      [5281], [`--coverage` doesn't count lines that run inside a `system` case's in-process Workers.], [13], [Open],
     )
   ],
   caption: [Issues cited, and their state when the draft was checked.],

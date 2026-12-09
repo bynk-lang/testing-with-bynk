@@ -94,8 +94,12 @@ Three rows are not the shop's. `bynk.bynk`, `cloudflare.bynk` and
 What is left in `orders.bynk` is worth reading too, because not every
 uncovered line is a missing case. Line 20 is the `Admin` actor's predicate,
 that the token carries an `admin` claim. A `unit` case writes
-`by Admin("root")` and is given an admin; only a request with a real token,
-at `system`, runs the predicate. Lines 200 and 203 turn a pending and a
+`by Admin("root")` and is given an admin, so only a `system` case, with a
+real token, runs the predicate. The shop's `system` cases do, but at
+#book-meta.bynk-version `--coverage` doesn't count what runs inside the
+in-process Workers of a `system` case (#5281). Every row here is what
+the other tiers ran, and a route tested only at
+`system` reads as never run. Lines 200 and 203 turn a pending and a
 rejected status into text for a view, and line 308 is the `404` for an order
 nobody may see. Each could have a case. The question to ask of each line is
 whether a bug there would matter, and whether any case would show it. A
@@ -104,7 +108,7 @@ percentage can't answer that.
 == What coverage can't say <ix-13-what-coverage-cant-say>
 
 A line that ran is not a line that was checked. The payment fake's `if` ran in
-every payments case, and so would `if cents >= 100000`. Coverage would give
+every case that charged through the fake, and so would `if cents >= 100000`. Coverage would give
 both the same row. Whether a case fails when the line is wrong is a different
 question, and coverage is silent on it.
 
@@ -180,13 +184,25 @@ The case claims only that the call faults. It would rather name
 function's precondition can't be claimed by name (#5274). `faults` is enough
 to kill the mutant: with `>=`, the charge is approved and nothing faults.
 
+Whether the case is worth keeping is a judgement, and the mutant only asked
+the question. No caller sends 0 today. Chapter 3 deleted a property that
+restated a contract, because the runner already attacks contracts. This is
+not that: the attack keeps inside the `requires`, so it never tries 0, and
+this is the one specific value that chapter said to keep a case for instead.
+It earns its place because the boundary isn't where the bound is. `Cents` keeps 0 out at `authorise`, but
+the provider and the fake take a plain `Int`, and a new caller of the provider
+would get no help from the type. The case holds the fake to its own rule
+wherever it is called from. Had the bound been in `fakeCharge`'s parameter
+type, the mutant would have been the thing to explain, not the case to
+write.
+
 The two survivors left are equivalent, and for a reason worth knowing. Each
 is inside an `ensures`, and each makes the clause weaker. `result is Err(_)
 implies cents > 100000` becoming `cents >= 100000` still holds for every
 charge the unchanged body declines. A weaker promise is kept wherever the
 stronger one was. While the body is unchanged, no case can make the weaker
-clause fail. The fourth mutant was killed because `!=` made its clause
-stronger, too strong for the body to keep.
+clause fail. The fourth mutant was killed because `!=` made its clause one
+the body breaks on every approved charge.
 
 The shop's full report has four survivors, and the other two are the same
 kind. One is in `total`'s `ensures`. The other is in the order's transition

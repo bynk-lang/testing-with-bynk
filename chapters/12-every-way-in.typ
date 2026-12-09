@@ -299,5 +299,6 @@ table above turns it into a checklist a reviewer can read.
 
 Nothing here runs against the real Cloudflare. A `system` case runs the
 Workers in process, with the platform's doubles from chapter 9. Chapter 14
-runs the shop against a deployment, where only the public routes are
-reachable.
+shows how the same cases go to a deployment, where only the public routes are
+reachable, and why at #book-meta.bynk-version the shop can't take that step
+yet.
