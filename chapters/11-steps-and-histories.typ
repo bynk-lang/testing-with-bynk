@@ -58,8 +58,8 @@ never negative.
 
 These are tests you never write. Every case in every suite that drives an
 order, at every tier, checks all four, because every case commits. A handler
-added next year that cancels an opened order fails the first case that calls
-it, in whatever suite that case is in. Chapter 2 showed how a case claims a
+added next year that cancels an opened order fails as soon as a case calls it
+on an opened order, in whatever suite that case is in. Chapter 2 showed how a case claims a
 refusal by name, with `violates`. Production checks the same rules, so a
 broken handler faults there rather than storing an order that has broken one.
 

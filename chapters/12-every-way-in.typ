@@ -71,8 +71,9 @@ what a browser sends.
   lang: "bynk",
 )
 
-A call with a `Wire` argument answers with an `HttpOutcome` rather than the
-handler's own result. `Rejected` carries why the boundary refused the request
+A call with a `Wire` argument, or one made `by` a failure principal (the
+checklist below), answers with an `HttpOutcome` rather than the handler's own
+result. `Rejected` carries why the boundary refused the request
 before any handler ran: a refinement it broke, JSON or a form that didn't
 parse, a media type the route doesn't take, a body too large, a missing or
 bad credential. `Handled` carries the handler's result, so `Handled(SeeOther(_))`
@@ -123,8 +124,8 @@ those headers:
   lang: "bynk",
 )
 
-The case sends the same form twice, once from each origin, so a refusal for
-some other reason can't pass it.
+The case sends the form twice, once from each origin and for different
+orders, so a refusal for some other reason can't pass it.
 
 == The auth seam, as a checklist <ix-12-the-auth-seam-as-a-checklist>
 
@@ -193,7 +194,9 @@ Three such mistakes, in one project:
 
 #code-listing(
   [Principals and `Wire` where they can't work],
-  read("../snippets/chapter-12/refused/tests/shop/notices.bynk"),
+  read("../snippets/chapter-12/refused/tests/shop/notices.bynk")
+    + "\n"
+    + read("../snippets/chapter-12/refused/tests/shop/notices_system.bynk"),
   lang: "bynk",
 )
 
@@ -257,8 +260,8 @@ handler left running, and a later call in the case sees what it wrote.
 == WebSockets <ix-12-websockets>
 
 The desk's staff watch returns arrive over a WebSocket, one connection per
-open tab. Below `system`, a case hands the `Desk` agent a `TestConnection`
-and reads what was sent to it.
+open tab. At #book-meta.bynk-version the desk's cases hand the `Desk` agent a
+`TestConnection` directly, and read what was sent to it.
 
 #lead-in[
 A decision reaching the desk:
@@ -273,12 +276,13 @@ A decision reaching the desk:
   lang: "bynk",
 )
 
-That tests the desk's logic, not the upgrade. At `system`, a case opens a
-socket with `live.open(tc) by …`, through the real upgrade and the real seam.
-At #book-meta.bynk-version it can do so only as a `Bearer` caller, and the
-desk's staff are `Oidc`, so the returns desk has no `system` case for its
-socket yet (#5189). The fix is on Bynk's main branch (#5196), and the desk
-gains that case when the book's pin moves past it.
+Joining the agent is a workaround. A case should open the socket with
+`live.open(tc, "tab-1") by Staff("sam")`, through the route and the seam, at
+`unit` or at `system`. At #book-meta.bynk-version a case can open a socket
+only as a `Bearer` caller, at any tier, and the desk's staff are `Oidc` (#5189).
+So the cases join `Desk` directly, which tests what the desk sends but not who
+may open it. The fix is on Bynk's main branch, and each join becomes an `open`
+when the book's pin moves past it.
 
 == What it costs <ix-12-what-it-costs>
 

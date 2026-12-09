@@ -30,8 +30,9 @@ whatever its author chose, and a test that relies on one doesn't say so. The
 `beforeEach` seed file is shared by every test in the file, so a test that
 reads three rows may be reading two of its own and one from `seed.sql`. The
 JSON fixture is read from a path at run time, and a typo in it is a failure at
-run time. The old-format record is written through the store's own client, and
-nothing ties its shape to the format the old build really wrote. The snapshot
+run time. The old-format record is written through the store's own client,
+straight into storage, so the test never sees the build's own load and upgrade
+path read it. The snapshot
 is written the first time the test runs outside CI, and that run passes, so a
 snapshot that was never looked at can be committed with the code.
 
@@ -56,9 +57,11 @@ ledger's suite has two:
   lang: "bynk",
 )
 
-`placed` is a factory, but one whose parameters are the fields a case
-cares about, so each call says which order, how many and at what price, and
-nothing hides in a default. Chapter 4's `Val` covers the other fields, the
+`placed` is a factory too, and it has defaults: every order is for
+`WDG-0001`, placed by `alice`, and `envelope` fixes the publisher and the
+time. Its parameters are the fields these cases vary, so each call says which
+order, how many and at what price. A case that depends on a default, as the
+ledger's sales case depends on the sku, should say so where it does. Chapter 4's `Val` covers the other fields, the
 ones no case cares about: the record is valid, and the case says nothing
 about its values. Between the two, a helper is for values a reader should
 see, and `Val` for values a reader should not have to.
@@ -196,7 +199,7 @@ The ledger's system suite uses one of each:
   lang: "bynk",
 )
 
-The first case drives the shop and then reads what it stored. The second
+The first case delivers an order event and then reads what the ledger stored. The second
 writes three rows directly, two for one sku and one for another, one of them
 cancelled, and asks the route for a report over them. Placing and cancelling
 three orders across two Workers would say the same thing in many more lines,
@@ -322,9 +325,10 @@ cheap, and say in a comment why a case seeds when it does.
 A snapshot is easy to accept. `--update-snapshots` updates every snapshot that
 differs, the intended change and any accidental one together. The diff in the
 pull request is the only review it gets, so a snapshot should be small enough
-to read in a review. The ledger's snapshot of a three-field `Totals` is at the
-small end: an `==` says as much. A snapshot of a hundred-line value is a claim
-nobody reads.
+to read in a review. The orders snapshot of a placed `OrderView` is at the
+small end: a reviewer reads it whole, and when a field is added, as in the
+first section, the diff shows exactly that field. A snapshot of a hundred-line
+value is a claim nobody reads.
 
 A fixture goes stale when its sender changes. The processor's notice is a
 copy of what it sent once. If it starts sending a field the shop needs, the
