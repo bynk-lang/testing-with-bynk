@@ -33,6 +33,7 @@ before Bynk 1.0 partly so that they can be fixed first.
       [5223], [A bare `Val` of an opaque type ignores the type's refinement and its `@example`.], [4, 5], [Open],
       [5225], [A `property` whose `where` rejects every draw passes without running its body.], [5], [Open],
       [5226], [A property with several bindings is reported as shrunk well short of the smallest failing values.], [5], [Open],
+      [5261], [`bynk.property.restates_refinement` knows only `Positive` and `NonNegative`, so it misses a property that restates an `InRange` or other bound.], [5], [Open],
       [5227], [A plain `Int` is almost never drawn between 1,000 and 10⁹, so a contract attack misses a limit inside that range.], [6], [Open],
       [5228], [A contract failure prints a `Result` or record `result` as `[object Object]`.], [6], [Open],
       [5253], [A `stub` of a capability reached through a consumed adapter is accepted, but never reaches the adapter; an adapter capability no case stubs crashes with a `TypeError`.], [7], [Open],
