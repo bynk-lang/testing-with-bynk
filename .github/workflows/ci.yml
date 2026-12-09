@@ -54,6 +54,8 @@ jobs:
         run: ./scripts/check-book-shop.sh
       - name: Check the issues appendix lists every cited issue
         run: ./scripts/check-book-issues.sh
+      - name: Check the diagnostics appendix lists every code a chapter names
+        run: ./scripts/check-book-diagnostics.sh
       - name: Build the manuscript
         env:
           GH_TOKEN: ${{ github.token }}
