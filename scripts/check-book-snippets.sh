@@ -69,9 +69,16 @@ while IFS= read -r toml; do
     if [ "$rc" -eq 0 ]; then
       ok=0
       msg="expected refusal error[$code], but check passed"
-    elif ! printf '%s' "$out" | grep -q "error\[$code\]"; then
-      ok=0
-      msg="expected error[$code]"
+    else
+      # Several codes, comma-separated, when one project holds several
+      # refusals: each must be among the errors.
+      IFS=',' read -r -a codes <<<"$code"
+      for c in "${codes[@]}"; do
+        if ! printf '%s' "$out" | grep -q "error\[$c\]"; then
+          ok=0
+          msg="expected error[$c]"
+        fi
+      done
     fi
     ;;
   build-fail)

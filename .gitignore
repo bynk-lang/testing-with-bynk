@@ -10,6 +10,7 @@ snippets/**/out/
 snippets/**/out-js/
 snippets/**/bynk.schema.lock
 !snippets/shop/bynk.schema.lock
+!snippets/chapter-10/refused/bynk.schema.lock
 
 # Editor / OS
 .DS_Store

@@ -1,0 +1,34 @@
+--- a/src/shop/orders.bynk
++++ b/src/shop/orders.bynk
+@@ -173,6 +173,7 @@
+ 	sku: Sku,
+ 	qty: Quantity,
+ 	cents: Cents,
++	total: Int,
+ }
+ 
+ type StockRequest = {
+@@ -213,6 +214,7 @@
+ 				sku: l.sku,
+ 				qty: l.qty,
+ 				cents: l.cents,
++				total: l.qty * l.cents,
+ 			})
+ 		} else {
+ 			None
+@@ -282,6 +284,7 @@
+ 													sku: body.sku,
+ 													qty: body.qty,
+ 													cents: body.cents,
++													total: t,
+ 												})
+ 											},
+ 										}
+@@ -330,6 +333,7 @@
+ 							sku: v.sku,
+ 							qty: v.qty,
+ 							cents: v.cents,
++							total: v.qty * v.cents,
+ 						})
+ 					},
+ 				}

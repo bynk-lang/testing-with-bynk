@@ -31,3 +31,6 @@ chapter-08/not-consumed	tests/shop/charges.bynk
 chapter-08/traced	src/shop/orders.bynk,tests/shop/placing.bynk
 chapter-09/advance-int	tests/shop/holds.bynk
 chapter-09/after-int	tests/shop/charges.bynk
+chapter-10/view-total	src/shop/orders.bynk
+chapter-10/view-total-accepted	src/shop/orders.bynk,snapshots/tests/shop/orders.snap.json
+chapter-10/refused	tests/shop/books.bynk,tests/shop/ledger_system.bynk
