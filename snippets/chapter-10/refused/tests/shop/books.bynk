@@ -1,0 +1,9 @@
+suite shop.ledger
+
+case "books stored as three cells load as one total" {
+	let empty <- Books("main").totals()
+	expect empty.orders == 0
+	seed Books("main") raw "{\"__v\":1,\"orders\":2,\"units\":5,\"cents\":9000}"
+	let before <- Books("main").totals()
+	expect before.orders == 2
+}

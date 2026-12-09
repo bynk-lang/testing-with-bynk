@@ -1,0 +1,27 @@
+suite shop.ledger as system {
+	uses shop.values
+
+	case "the sales report reads the rows the read model holds" {
+		let seed = D1.seed(shop.ledger.Sales)
+		let s <- seed.run(
+			"INSERT INTO sales (order_id, sku, qty, total, customer, status) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+			[Text("o1"), Text("WDG-0001"), Integer(2), Integer(5000), Text("alice"), Text("placed")]
+		)
+		expect s is Ok(_)
+		let r <- api.GET("/sales/:sku", skuFrom("WDG-0001")) by Admin("root")
+		expect r is Ok(sales)
+		expect sales.cents == 5000
+	}
+
+	case "a cancelled sale can be cleared from the read model" {
+		let db = D1.peek(shop.ledger.Sales)
+		let r <- db.all("DELETE FROM sales WHERE status = ?1", [Text("cancelled")])
+		expect r is Ok(_)
+	}
+
+	case "the sales report, whole" {
+		let r <- api.GET("/sales/:sku", skuFrom("WDG-0001")) by Admin("root")
+		expect r is Ok(sales)
+		expect sales matches snapshot "an empty report"
+	}
+}

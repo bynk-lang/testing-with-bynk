@@ -1,0 +1,45 @@
+Running tests...
+
+shop.orders:
+  ✓ a new order is pending
+  ✓ opening an order records it and moves it to opened
+  ✓ an order is decided once: opening it again is refused
+  ✓ a confirmed order is placed, and can be cancelled once
+  ✓ a rejected order cannot be cancelled
+  ✓ a final order stays final: confirming or rejecting it does nothing
+  ✓ an order that was never placed cannot be cancelled
+  ✓ someone else's order is not shown, nor is one never opened
+  ✗ a placed order reserves the stock, charges the total, then commits
+    expect v matches snapshot "the placed order"
+  snapshot "the placed order" differs (- stored, + actual); run with --update-snapshots to accept the change
+    {
+      "cents": 2500,
+      "id": "o1",
+      "owner": "alice",
+      "qty": 3,
+      "sku": "WDG-0001",
+  -   "status": "placed"
+  +   "status": "placed",
+  +   "total": 7500
+    }
+  at tests/shop/orders.bynk:142:2
+  ✓ a declined card releases the stock and rejects the order
+  ✓ a processor that cannot be asked is a 503, and the stock goes back
+  ✓ out of stock is a 409, and no card is charged
+  ✓ a hold the sweeper released rejects the order rather than oversell
+  ✓ an order over 100,000.00 is refused before any stock is touched
+  ✓ a busy order faults the request before any stock is reserved
+  ✓ each order is charged its own total
+  ✓ a visitor sees only whether a product is in stock
+  ✓ a visitor sees a product with none left as sold out
+  ✓ a sku from a request is checked, and the line built from it is valid
+  ✓ a smaller order is accepted whenever a larger one is
+  ✓ the total does not depend on the sku
+  ✓ an order is only cancelled after it was placed
+  ✓ an order's owner and line never change once it is opened
+
+shop.values:
+  ✓ doc example values.bynk:13
+  ✓ doc example values.bynk:72
+
+24 passed, 1 failed.

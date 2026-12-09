@@ -3,7 +3,11 @@
 # Columns (tab-separated): <path under snippets/>	<pass|fail|warn|build-fail>	<bynk code>
 #
 # fail: `bynk check` must refuse the project with exactly this diagnostic
-# code: a deliberately rejected listing whose refusal the chapter quotes.
+# code: a deliberately rejected listing whose refusal the chapter quotes. A
+# project that holds several refusals lists their codes, comma-separated, and
+# each must be among the errors. The gate checks only that each listed code is
+# present, so an unrelated extra error in such a project would pass: keep each
+# of its listings to the one mistake it shows.
 # warn: the project must compile with this warning.
 # build-fail: `bynk check` accepts the project, and building it must refuse it
 # with this code. scripts/check-book-emit.sh asserts the refusal.
@@ -22,3 +26,4 @@ chapter-07/unstubbed-service	fail	bynk.tier.cross_context_needs_system
 chapter-08/not-consumed	fail	bynk.observe.not_a_seam
 chapter-09/advance-int	fail	bynk.test.advance_not_duration
 chapter-09/after-int	fail	bynk.stub.after_type
+chapter-10/refused	fail	bynk.test.seed_after_use,bynk.d1.sql_invalid,bynk.test.peek_write,bynk.test.snapshot_needs_unit_suite
