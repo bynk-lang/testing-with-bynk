@@ -35,6 +35,11 @@ before Bynk 1.0 partly so that they can be fixed first.
       [5226], [A property with several bindings is reported as shrunk well short of the smallest failing values.], [5], [Open],
       [5227], [A plain `Int` is almost never drawn between 1,000 and 10⁹, so a contract attack misses a limit inside that range.], [6], [Open],
       [5228], [A contract failure prints a `Result` or record `result` as `[object Object]`.], [6], [Open],
+      [5253], [A `stub` of a capability reached through a consumed adapter is accepted, but never reaches the adapter; an adapter capability no case stubs crashes with a `TypeError`.], [7], [Open],
+      [5254], [Observing a capability in an adapter's suite emits TypeScript that doesn't type-check.], [7], [Open],
+      [5255], [A failed observation reports only its clause, not the calls that were recorded.], [8], [Open],
+      [5205], [A case-scoped `D1` stub in a suite whose helpers name another context's type fails `tsc`.], [9], [Fixed on main],
+      [5206], [A case hangs when it observes a capability after `within` times out on a stub one provider down.], [9], [Fixed on main],
     )
   ],
   caption: [Issues cited, and their state when the draft was checked.],
