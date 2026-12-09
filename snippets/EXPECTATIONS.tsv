@@ -14,3 +14,8 @@ chapter-04/stale-example	fail	bynk.types.example_violates
 chapter-04/plain-string	fail	bynk.val.unsupported_kind
 chapter-04/pin-opaque	fail	bynk.val.pin_unsupported
 chapter-04/pin-zero	fail	bynk.val.literal_violates
+chapter-07/stub-body	fail	bynk.parse.expected_token
+chapter-07/rhs-type	fail	bynk.stub.rhs_type
+chapter-07/stub-late	fail	bynk.parse.clause_after_statement
+chapter-07/agent-returns	fail	bynk.stub.agent_stub
+chapter-07/unstubbed-service	fail	bynk.tier.cross_context_needs_system

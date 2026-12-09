@@ -1,0 +1,11 @@
+suite shop.payments
+
+consumes shop.gateway { GatewayError, Gateway }
+
+case "a large charge is declined" {
+	stub Gateway.authorise(_, cents) {
+		if cents > 100000 { Err(GatewayError.Declined) } else { Ok("auth_1") }
+	}
+	let r <- authorise.call(orderIdFrom("o1"), 100001) by Caller("shop.orders")
+	expect r is Err(PayError.Declined)
+}

@@ -59,7 +59,7 @@ context declares is in scope: the `Inventory` agent, its services, and what
 it takes from `shop.values`, such as `skuFrom` and `orderIdFrom`. There is no
 import to keep in step with the source, and no build step before the test can
 see it. A suite's `consumes` line names anything else it needs: here the
-platform's `Clock`, which a later case in the file stubs.
+platform's `Clock`, which later cases in the file move on (chapter 9).
 
 A `case` is a named block of statements, run in order. `let x <- …` runs an
 effect and binds its result, as it does in a handler; `let _ <- …` runs one

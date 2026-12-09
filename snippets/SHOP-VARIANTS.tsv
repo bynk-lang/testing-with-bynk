@@ -19,3 +19,9 @@ chapter-04/plain-string	tests/shop/text.bynk
 chapter-04/pin-opaque	tests/shop/skus.bynk
 chapter-04/pin-zero	tests/shop/quantities.bynk
 chapter-05/restates-range	tests/shop/quantities.bynk
+chapter-07/stub-body	tests/shop/charges.bynk
+chapter-07/rhs-type	tests/shop/charges.bynk
+chapter-07/stub-late	tests/shop/charges.bynk
+chapter-07/agent-returns	tests/shop/payments.bynk
+chapter-07/unstubbed	tests/shop/charges.bynk,tests/shop/wire.bynk
+chapter-07/unstubbed-service	tests/shop/placing.bynk
