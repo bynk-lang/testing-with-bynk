@@ -61,6 +61,7 @@ describe("inventory", () => {
         fc.commands([
           qty.map((q) => new Restock(q)),
           fc.tuple(order, qty).map(([o, q]) => new Reserve(o, q)),
+          order.map((o) => new Commit(o)),
           order.map((o) => new Release(o)),
         ]),
         async (cmds) => {
