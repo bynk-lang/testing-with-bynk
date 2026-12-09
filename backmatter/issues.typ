@@ -39,8 +39,13 @@ before Bynk 1.0 partly so that they can be fixed first.
       [5253], [A `stub` of a capability reached through a consumed adapter is accepted, but never reaches the adapter; an adapter capability no case stubs crashes with a `TypeError`.], [7], [Open],
       [5254], [Observing a capability in an adapter's suite emits TypeScript that doesn't type-check.], [7], [Open],
       [5255], [A failed observation reports only its clause, not the calls that were recorded.], [8], [Open],
+      [5262], [A history property draws each call's arguments on their own, so a call that names what an earlier call made, such as releasing a reserved order, is almost never generated.], [11], [Open],
+      [5189], [A `system` case can open a WebSocket only as a `Bearer` caller, so an `Oidc` or cookie socket has no `system` case.], [12], [Fixed on main],
+      [5264], [Below `system`, the `expect` after a `Wire` or failure-principal call suggests consuming `CallOutcome`, the wrong type.], [12], [Open],
       [5205], [A case-scoped `D1` stub in a suite whose helpers name another context's type fails `tsc`.], [9], [Fixed on main],
       [5206], [A case hangs when it observes a capability after `within` times out on a stub one provider down.], [9], [Fixed on main],
+      [5196], [The pull request that lets a `system` case open a WebSocket as an `Oidc` or `SignedCookie` caller.], [12], [Fixed on main],
+      [5157], [`seed` takes only a raw JSON record, unchecked until the instance loads it; a typed record of an earlier version, checked against the lock, is to come.], [10], [Fixed on main],
     )
   ],
   caption: [Issues cited, and their state when the draft was checked.],
