@@ -1,0 +1,10 @@
+--- a/src/shop/inventory.bynk
++++ b/src/shop/inventory.bynk
+@@ -134,7 +134,6 @@
+ 			qty: e.value.qty,
+ 		}).collect()
+ 		let units = stale.fold(0, (n, h) => n + h.qty)
+-		let _ <- stale.foldEff((), (done, h) => holds.remove(orderRef(h.order)))
+ 		let _ <- available.update((v) => v + units)
+ 		units
+ 	}

@@ -1,0 +1,11 @@
+suite shop.payments as system {
+	case "an expired notice is refused" {
+		let n = WebhookEvent {
+			id: "evt_1",
+			event: "payment.captured",
+			payment: "auth_1",
+		}
+		let r <- webhooks.POST("/webhooks/processor", n) by Expired
+		expect r is Rejected(Unauthorized)
+	}
+}

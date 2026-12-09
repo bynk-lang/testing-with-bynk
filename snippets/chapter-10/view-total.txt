@@ -8,6 +8,7 @@ shop.orders:
   ✓ a rejected order cannot be cancelled
   ✓ a final order stays final: confirming or rejecting it does nothing
   ✓ an order that was never placed cannot be cancelled
+  ✓ an opened order that was never placed cannot be cancelled
   ✓ someone else's order is not shown, nor is one never opened
   ✗ a placed order reserves the stock, charges the total, then commits
     expect v matches snapshot "the placed order"
@@ -22,7 +23,7 @@ shop.orders:
   +   "status": "placed",
   +   "total": 7500
     }
-  at tests/shop/orders.bynk:142:2
+  at tests/shop/orders.bynk:151:2
   ✓ a declined card releases the stock and rejects the order
   ✓ a processor that cannot be asked is a 503, and the stock goes back
   ✓ out of stock is a 409, and no card is charged
@@ -35,11 +36,9 @@ shop.orders:
   ✓ a sku from a request is checked, and the line built from it is valid
   ✓ a smaller order is accepted whenever a larger one is
   ✓ the total does not depend on the sku
-  ✓ an order is only cancelled after it was placed
-  ✓ an order's owner and line never change once it is opened
 
 shop.values:
   ✓ doc example values.bynk:13
   ✓ doc example values.bynk:72
 
-24 passed, 1 failed.
+23 passed, 1 failed.

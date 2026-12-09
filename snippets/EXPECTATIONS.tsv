@@ -27,3 +27,5 @@ chapter-08/not-consumed	fail	bynk.observe.not_a_seam
 chapter-09/advance-int	fail	bynk.test.advance_not_duration
 chapter-09/after-int	fail	bynk.stub.after_type
 chapter-10/refused	fail	bynk.test.seed_after_use,bynk.d1.sql_invalid,bynk.test.peek_write,bynk.test.snapshot_needs_unit_suite
+chapter-11/restates	fail	bynk.history.restates_invariant
+chapter-12/refused	fail	bynk.test.wire_needs_system,bynk.test.forged_needs_system,bynk.test.expired_needs_bearer_route

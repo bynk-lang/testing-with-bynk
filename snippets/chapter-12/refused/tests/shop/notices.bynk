@@ -1,0 +1,16 @@
+suite shop.payments
+
+case "a notice that is not JSON is refused" {
+	let r <- webhooks.POST("/webhooks/processor", Wire("not json")) by ProcessorHook
+	expect r is Rejected(MalformedJson(_))
+}
+
+case "a forged notice is refused" {
+	let n = WebhookEvent {
+		id: "evt_1",
+		event: "payment.captured",
+		payment: "auth_1",
+	}
+	let r <- webhooks.POST("/webhooks/processor", n) by Forged
+	expect r is Rejected(Unauthorized)
+}

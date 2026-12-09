@@ -1,6 +1,6 @@
 --- a/src/shop/orders.bynk
 +++ b/src/shop/orders.bynk
-@@ -240,10 +240,9 @@
+@@ -247,10 +247,9 @@
  								Conflict("out of stock")
  							},
  							Ok(_) => {

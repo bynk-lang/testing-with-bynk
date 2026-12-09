@@ -8,6 +8,7 @@ shop.orders:
   ✓ a rejected order cannot be cancelled
   ✓ a final order stays final: confirming or rejecting it does nothing
   ✓ an order that was never placed cannot be cancelled
+  ✓ an opened order that was never placed cannot be cancelled
   ✓ someone else's order is not shown, nor is one never opened
   ✓ a placed order reserves the stock, charges the total, then commits
   ✓ a declined card releases the stock and rejects the order
@@ -22,11 +23,9 @@ shop.orders:
   ✓ a sku from a request is checked, and the line built from it is valid
   ✓ a smaller order is accepted whenever a larger one is
   ✓ the total does not depend on the sku
-  ✓ an order is only cancelled after it was placed
-  ✓ an order's owner and line never change once it is opened
 
 shop.values:
   ✓ doc example values.bynk:13
   ✓ doc example values.bynk:72
 
-25 passed, 0 failed.
+24 passed, 0 failed.

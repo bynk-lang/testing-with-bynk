@@ -6,3 +6,5 @@ chapter-08/broken.diff	shop	chapter-08/broken	src/shop/orders.bynk	all
 chapter-08/moved-log.diff	shop	chapter-08/moved-log	src/shop/payments.bynk	all
 chapter-10/view-total.diff	shop	chapter-10/view-total	src/shop/orders.bynk	all
 chapter-10/view-total-snapshot.diff	shop	chapter-10/view-total-accepted	snapshots/tests/shop/orders.snap.json	all
+chapter-11/keeps-hold.diff	shop	chapter-11/keeps-hold	src/shop/inventory.bynk	all
+chapter-11/stale-twice.diff	shop	chapter-11/stale-twice	src/shop/inventory.bynk	all

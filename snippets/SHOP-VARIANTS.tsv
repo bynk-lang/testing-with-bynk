@@ -34,3 +34,7 @@ chapter-09/after-int	tests/shop/charges.bynk
 chapter-10/view-total	src/shop/orders.bynk
 chapter-10/view-total-accepted	src/shop/orders.bynk,snapshots/tests/shop/orders.snap.json
 chapter-10/refused	tests/shop/books.bynk,tests/shop/ledger_system.bynk
+chapter-11/keeps-hold	src/shop/inventory.bynk,SEED
+chapter-11/restates	tests/shop/history.bynk
+chapter-11/stale-twice	src/shop/inventory.bynk,SEED
+chapter-12/refused	tests/shop/notices.bynk,tests/shop/notices_system.bynk
