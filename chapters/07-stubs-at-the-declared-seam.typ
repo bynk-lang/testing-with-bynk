@@ -103,9 +103,11 @@ not match the operation's declared return type `Effect[Result[String, GatewayErr
 ]
 
 That check is what keeps a stub in step with the seam. If `Gateway.authorise`
-changes what it returns, every stub of it stops compiling, where a
-`mockResolvedValue` keeps returning the old shape until something downstream
-trips over it.
+changes what it returns, every stub of it stops compiling. A
+`mockResolvedValue` is typed against the real module too, but vitest strips
+types without checking them: the mock goes stale unless the project also runs
+`tsc` over its tests, and a cast gets past even that. A stub's check is part
+of compiling the suite, and there is no cast to write.
 
 #lead-in[
 Stubs for the same operation are tried top to bottom, and the first that
@@ -179,7 +181,7 @@ case's statements
 ]
 
 #lead-in[
-The case wants the gateway to fail and then succeed. That is a sequence, and
+The case wants the gateway to be unavailable and then succeed. That is a sequence, and
 `returns each` says it in one clause. The shop's version:
 ]
 
@@ -220,7 +222,7 @@ suite on the adapter can stub `Fetch` and run the real binding:
 The suite claims results only. The request the binding sends, its URL, its
 credentials and its idempotency key, is checked by the shop's binding tests,
 which test the TypeScript as TypeScript. And at #book-meta.bynk-version,
-observing `Fetch` in an adapter's suite doesn't compile (#5254). `Secrets` needs no stub: under test it reads the suite's `env` block, so the
+observing `Fetch` in an adapter's suite doesn't compile (#5254). `Secrets` needs no stub: under test it reads the case's `env` block, so the
 first case, with no `env`, has no API key. `answer` is an ordinary function
 in the suite, which keeps the stubs short. A stub can't compute, but the value
 on its right can call a function.
@@ -233,7 +235,9 @@ Neither stub carries a rule.
 #lead-in[
 The adapter's seam has to be stubbed from the adapter's suite. A case in the
 payments suite that stubs `Fetch` for the binding to find compiles at
-#book-meta.bynk-version, but the stub never reaches the binding:
+#book-meta.bynk-version, but the stub never reaches the binding. The suite is
+at `integration`, where the real adapter runs, so the binding is there to
+find it; at `unit` there is no `Gateway` provider at all:
 ]
 
 #code-listing(

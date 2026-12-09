@@ -35,7 +35,8 @@ the code.
 == The harness clock <ix-09-the-harness-clock>
 
 Each case has one clock. It starts at the epoch,
-`Instant.fromEpochMillis(0)`, and only an `advance` statement moves it. Under
+`Instant.fromEpochMillis(0)`, and it moves only when the case says so: by an
+`advance`, or by waiting on a stub that takes time, as a later section shows. Under
 test, the platform's `Clock` reads it, so `Clock.now()` in the inventory
 returns whatever the case has advanced to.
 
@@ -95,7 +96,7 @@ a refactor expensive. `advance` says when things happen, and leaves the
 number of reads alone.
 
 A `stub Clock.now` still has a place: where a case needs the clock to go
-backwards, or to stand still while the code reads it more than once. Where
+backwards, or to jump in an order no sequence of `advance`s can reach. Where
 both apply, a stub wins over the harness clock for the operation it names.
 
 == Scheduled time <ix-09-scheduled-time>
@@ -181,8 +182,8 @@ Book's testing reference, “Latency and virtual time — `after`, `never`”.]
 == What the platform gives a case <ix-09-what-the-platform-gives-a-case>
 
 `Clock` is one of the platform's capabilities. Each of the others has a test
-double at `unit` and `integration`, which needs no stub, does no I/O, and
-starts fresh for each case. These are the ones the shop and the returns desk
+double at `unit` and `integration`, which does no I/O and starts fresh for
+each case. Most need no stub; a few fault until a case stubs them. These are the ones the shop and the returns desk
 use:
 
 #figure(
@@ -204,7 +205,7 @@ use:
       [`Idempotency`], [In memory. A window lapses when the case advances the clock past it.],
       [`D1`], [A real SQLite database in memory, so statements run as they do on D1.],
       [`R2`], [An in-memory bucket for each instance.],
-      [`Fetch`], [Faults on every call: a test never reaches the network.],
+      [`Fetch`], [Faults on every call it isn't stubbed for: a test never reaches the network.],
     )
   ],
   caption: [Some of the platform's test doubles at #book-meta.bynk-version.],
@@ -236,8 +237,8 @@ an `R2` bucket, and its case reads the bucket rather than observing the
 That is chapter 8's advice with the platform's help: the claim is about what
 the code left behind, not about the call it made to leave it there.
 
-The remaining doubles, and the ones that fault until stubbed, such as
-`Postgres` and Workers AI's `Ai`, are in the Bynk Book's testing
+The remaining doubles, including the others that fault until stubbed, such
+as `Postgres` and Workers AI's `Ai`, are in the Bynk Book's testing
 reference.#footnote[The Bynk Book's testing reference, “Platform capabilities
 under test”.] A project can opt in to a real in-memory Postgres for its tests,
 at a cost in start-up time.

@@ -159,7 +159,7 @@ which they finished. In the handler above that is the same thing, since each
 call is awaited before the next begins. In a `par` block it isn't: the first
 call of each branch is issued in source order, and later calls follow
 whichever branch finishes first. A claim about which of two concurrent effects
-finished first is a claim about a race, and chapter 9 shows how a stub's
+finished first is a claim about a race, and chapter 9 says how a stub's
 latency decides one.
 
 == Which calls deserve a claim <ix-08-which-calls-deserve-a-claim>
