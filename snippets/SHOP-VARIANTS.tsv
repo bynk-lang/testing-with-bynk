@@ -16,7 +16,6 @@ chapter-05/broken	tests/shop/lines.bynk,SEED
 chapter-06/off-by-one	src/shop/payments.bynk,tests/shop/charges.bynk,SEED
 chapter-06/wrong-limit	src/shop/payments.bynk,tests/shop/charges.bynk,SEED
 chapter-04/plain-string	tests/shop/text.bynk
-chapter-04/pin-opaque	tests/shop/skus.bynk
 chapter-04/pin-zero	tests/shop/quantities.bynk
 chapter-05/restates-range	tests/shop/quantities.bynk
 chapter-07/stub-body	tests/shop/charges.bynk
@@ -28,7 +27,6 @@ chapter-07/unstubbed-service	tests/shop/placing.bynk
 chapter-08/broken	src/shop/orders.bynk,tests/shop/placing.bynk
 chapter-08/moved-log	src/shop/payments.bynk,tests/shop/charges.bynk
 chapter-08/not-consumed	tests/shop/charges.bynk
-chapter-08/traced	src/shop/orders.bynk,tests/shop/placing.bynk
 chapter-09/advance-int	tests/shop/holds.bynk
 chapter-09/after-int	tests/shop/charges.bynk
 chapter-10/view-total	src/shop/orders.bynk

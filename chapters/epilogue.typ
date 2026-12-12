@@ -34,17 +34,17 @@ shows the shop is willing.
 A property, a contract the runner attacks, and a history property check what
 the runner drew. A green run says that the runner found no counterexample in
 the values it tried, with the seed it used. It doesn't say there is none.
-Chapter 5's filter that let nothing through passed at
-#book-meta.bynk-version having checked nothing. Chapter 11's history property
-passed sixty runs in which a `commit` or `release` almost never named an order
-an earlier `reserve` had held. Neither run was lying, and neither said what it
-hadn't tried.
+The runner now says when a sample was empty: chapter 5's filter that let
+nothing through fails, and chapter 11's history reports a handler none of
+whose steps changed anything. But chapter 11's cross-step property passed
+runs in which a hold was sold and released again, because what it counted
+couldn't see the sale.
 
 So read a sampling rung's pass with its sample in mind. A property over
 `Quantity` has drawn from a domain the type made small. A history over the
-inventory has drawn runs whose calls may not refer to one another, and
-whether it could have reached the bug is a question the report doesn't
-answer. When a bug
+inventory has drawn runs in which a call that names an earlier call's order
+is possible, not common, and whether its claim could have seen the bug is a
+question the report doesn't answer. When a bug
 needs one particular input, a case with that input is still the claim that
 catches it, and the property is the claim that the rest of the domain behaves.
 
@@ -62,8 +62,8 @@ was true on the day it was taken.
 A `system` case runs the real Workers in process, with the platform's doubles.
 It proves that the Workers agree with each other, through the real boundary,
 with real tokens and real wire formats. It doesn't prove that Cloudflare
-behaves like the doubles. `--against` is the step toward that, and at
-#book-meta.bynk-version the shop can't take it yet (chapter 14).
+behaves like the doubles. `--against` is the step toward that, and it can run
+only the cases that reach a deployment's public routes (chapter 14).
 
 Coverage says what ran, and mutation says what would have been noticed, and
 each is easy to over-read. A line can run without being checked, and a mutant
@@ -89,7 +89,7 @@ the point.
 And a person keeps the book honest about the toolchain. This draft was checked
 against Bynk #book-meta.bynk-version, and the appendix of issues lists what
 the chapters found it couldn't yet do. Most were found by writing the book,
-and many were fixed before it was finished. When the pin moves, the gates in
+and nearly all were fixed before it was finished. When the pin moves, the gates in
 this repository rerun every listing and every transcript against the new
 release, and the chapters change where the runs do. A green run of those gates
 proves the same narrow thing as the shop's: that the book says what Bynk did,

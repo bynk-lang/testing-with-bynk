@@ -150,10 +150,12 @@ The second case is the boundary, and the rule for it is stated: a stub that
 finishes exactly at the deadline wins. A processor that answers in ten
 seconds is in time.
 
-The first case has a comment where it would claim the log line. At
-#book-meta.bynk-version, observing a capability after `within` has given up on
-a stub one provider down never finishes (#5206). It is fixed after the pinned
-release, and the comment will become the claim.
+The first case also claims the log line, after `within` has given up. That is
+an observation of a call the stub never finished, one provider down
+(`Gateway`, under `CardProcessor`), and it holds.#footnote[
+  Before Bynk 0.923.1 such an observation never finished, and the shop's case
+  left the log line unclaimed (#5206).
+]
 
 #lead-in[
 `after` takes a `Duration` too. A stub that says thirty and means seconds:
@@ -171,9 +173,7 @@ takes a `Duration`, such as `3.seconds`
 ]
 
 A call is recorded when it is issued, so a call that `within` gave up on
-still counts for `expect Gateway.authorise called once`; at
-#book-meta.bynk-version that is the claim #5206 stops from finishing, when the
-stub is one provider down. And the same stubs decide a `race`, where two effects are started and the first to finish
+still counts for `expect Gateway.authorise called once`. And the same stubs decide a `race`, where two effects are started and the first to finish
 wins. The shop doesn't race anything, so this book has no case for it; the
 Bynk Book's testing reference shows two mirrors raced with `after` stubs, and
 the rule for a tie, which goes to the side issued first.#footnote[The Bynk
@@ -215,9 +215,12 @@ Two of these are worth a closer look. The ledger's read model is a `D1`
 database, and under test its statements run on real SQLite, so the shop's
 cases test its SQL along with its logic. Where a case needs the database to
 fail, it stubs the one operation: the ledger's failure cases stub
-`Sales.run(_, _) returns Err(Failed("disk I/O error"))`, in a file of their own
-because of a bug in how such a stub is built at #book-meta.bynk-version
-(#5205).
+`Sales.run(_, _) returns Err(Failed("disk I/O error"))`, beside the cases
+that let it succeed, in `tests/shop/ledger_events.bynk`.#footnote[
+  Before Bynk 0.923.1 such a stub, in a suite whose helpers named another
+  context's type, emitted TypeScript that didn't compile, so the shop kept
+  these cases in a file of their own (#5205).
+]
 
 #lead-in[
 And a double can be read back. The returns desk stores a customer's photo in

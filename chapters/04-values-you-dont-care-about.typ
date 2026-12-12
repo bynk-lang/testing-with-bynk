@@ -170,10 +170,10 @@ The shop's properties over a line use it. From `tests/shop/orders.bynk`:
 
 The base here is a generated line, which is chapter 5's subject. In a case the
 base would be `Val[OrderLine]`, and `{ ...Val[OrderLine], qty: 1000 }` would
-be the whole of `aLine({ qty: 1000 })`. At #book-meta.bynk-version that isn't
-safe yet, for a reason the next two sections explain, so the shop's cases
-still write their lines out, and chapter 1's `widgets()` stays until #5223
-is fixed.
+be the whole of `aLine({ qty: 1000 })`. Chapter 1's `widgets()` stays all the
+same: every case that uses it checks a charge of 7,500, so its quantity and
+price are values the cases care about, and they belong where a reader can
+see them.
 
 == A type that can't build itself <ix-04-a-type-that-cant-build-itself>
 
@@ -234,18 +234,15 @@ its wire format, not the emitted code. It is a witness that the type can be
 inhabited, kept next to the type, which is also what `bynk test --smoke` uses
 to call a route that takes one (chapter 14).
 
-== An opaque type at #book-meta.bynk-version <ix-04-opaque>
+== An opaque type <ix-04-opaque>
 
 `Sku` is the shop's opaque wrapper over the same pattern, with the same
-example. `Val[Sku]` should give `WDG-0001` as well. At #book-meta.bynk-version
-it doesn't: for an opaque type, `Val` ignores the refinement and the example,
-and builds an internal placeholder, the string `"mock"` (#5223): a value
-that bare `Val[String]` would refuse to make. Nothing refuses it here. A pin doesn't help either, since a pin on an opaque type is
-`bynk.val.pin_unsupported`.
+example, and `Val[Sku]` gives `WDG-0001` as well. A pin works the same way
+through the wrapper: `Val[Sku]("WDG-0002")` is checked against the pattern
+and wrapped.
 
 #lead-in[
-Two cases that claim each type's example, run against the shop's
-`shop.values`:
+Three cases that claim it, run against the shop's `shop.values`:
 ]
 
 #code-listing(
@@ -259,21 +256,14 @@ Two cases that claim each type's example, run against the shop's
   read("../snippets/chapter-04/opaque-run.txt"),
 )
 
-The same thing reaches any record that holds a `Sku`: `Val[OrderLine]` is a
-line whose sku is `"mock"`. The shop's `OrderId` is opaque too, so the
-`Val[OrderId]` in its state-machine cases is `"mock"` as well. That is
-harmless there, since any non-empty id will do and no case depends on which;
-the id will change when #5223 is fixed, and nothing will notice. An `Order` driven directly won't notice, since its
-handlers never check the sku again, but the value is one the shop's own
-boundary would refuse, and a case that passed with it would be passing on a
-value no request could carry.
-
-Until #5223 is fixed, build the opaque value from its refined twin:
-`skuFrom(Val[SkuCode])` is a valid `Sku` whose value the case doesn't care
-about. The run above is the book's check on the bug. When it's fixed, the
-failing case passes, the build notices, and the shop can take
-`Val[OrderLine]` and `{ ...Val[OrderLine], qty: 1000 }` where it now writes the
-line out.
+The same reaches any record that holds a `Sku`: `Val[OrderLine]` is a line
+for `WDG-0001`, a value the shop's own boundary would accept.#footnote[
+  Before Bynk 0.923.1, `Val` of an opaque type ignored the refinement and the
+  example and built the placeholder `"mock"`, a value no request could carry,
+  and a pin on an opaque type was `bynk.val.pin_unsupported` (#5223).
+] The shop's `OrderId` is opaque too, with no example, so the `Val[OrderId]`
+in its state-machine cases is `"x"`, the shortest non-empty string, which is
+all those cases need.
 
 == What it costs <ix-04-what-it-costs>
 

@@ -163,7 +163,7 @@ The cross-step property finds it, and so does a case:
   [The sweeper, releasing twice],
   source-between(
     read("../snippets/chapter-11/stale-twice.txt"), "  ✗ stock is never made from nothing",
-    last: "  reproduce:",
+    last: "    reproduce:",
   ),
 )
 
@@ -199,7 +199,7 @@ This time only the case notices:
   [A sold hold, released again],
   source-between(
     read("../snippets/chapter-11/keeps-hold.txt"), "  ✗ a committed hold is sold",
-    last: "  at tests/shop/inventory.bynk",
+    last: "    at tests/shop/inventory.bynk",
   )
     + "\n"
     + source-between(
@@ -208,28 +208,48 @@ This time only the case notices:
     ),
 )
 
-The cross-step property passes, and it would pass even if every run lined up.
-It counts what came in, not what was sold: restock ten, reserve three, commit,
-release, and ten are available out of ten stocked. To see this bug a property
-has to count sales, and that needs a run that reserves an order,
-commits that order and releases that order. At #book-meta.bynk-version the
-runner draws each call's arguments on their own, and an `OrderId` is any
-non-empty string, so a `commit` or `release` almost never names an order an
-earlier `reserve` held. They almost always took their `None` branch. The
-fast-check test at the start of the chapter drew its ids from a pool of
-three for exactly this reason. Bynk has no such pool yet (#5262).
+The runs can reach the bug. When the runner draws a call's argument, half the
+time it reuses a value of the same type drawn earlier in the run, so a
+`commit` or a `release` can name the order an earlier `reserve` held, as the
+fast-check test at the start of the chapter arranged with its pool of three
+ids.#footnote[
+  Before Bynk 0.923.1 each argument was drawn on its own, so a `commit` or
+  `release` almost never named a held order (#5262).
+] Reaching it still takes three calls in line: a `reserve` that succeeds, a
+`commit` of that order, and a `release` of it. Sixty runs of up to sixteen
+calls make that sequence possible, not common.
 
-Nothing in the output says so. Sixty runs of `✓` look like sixty runs' worth
-of evidence about `commit`, when the property never saw a commit that did
-anything. A history property is a claim about the runs it drew, and the
-runner doesn't report which handlers those runs exercised.
+And the cross-step property would pass even if every run lined up. It counts
+what came in, not what was sold: restock ten, reserve three, commit, release,
+and ten are available out of ten stocked. To see this bug a property has to
+count sales, and a step's `old` and `new` carry only the inventory's `Cell`
+fields, `available` and not the holds, so it would have to work the sales out
+from the calls. A property that reaches a bug and doesn't look at it is no
+better than one that never reaches it.
 
-So keyed protocols, where one call refers to what an earlier call made, are
-cases: the shop's case for a committed hold names `o1` in all three calls.
-A history property is the right tool when any sequence of calls is
-meaningful, such as restocks, reservations and sweeps that need no shared key.
-Read a passing history property together with the question of whether its
-runs could have reached the bug.
+The runner does say when a sample missed a handler altogether. When a handler
+that can write state was generated but none of its steps changed the agent's
+state in any run, the report says so under the `✓` line. In the sweeper's
+run above, one property drew more than sixty commits and none of them found a
+hold to sell:
+
+#code-listing(
+  [A handler the runs never saw change anything],
+  source-between(
+    read("../snippets/chapter-11/stale-twice.txt"), "  ✓ only a reservation takes stock out of what is available",
+    last: "    passed after",
+  ),
+)
+
+That property is about `reserve`, so it loses nothing. For a property about
+selling, the same note would mean its green run said nothing about sales.
+
+So keyed protocols whose effect a step can't see, such as selling a hold,
+are cases: the shop's case for a committed hold names `o1` in all three
+calls, and checks the level afterwards. A history property is the right tool
+when the claim is about what a step can see. Read a passing history property
+together with the question of whether its runs could have reached the bug,
+and whether its claim could have seen it.
 
 == Driven, never fabricated <ix-11-driven-never-fabricated>
 
@@ -258,10 +278,9 @@ handlers. A failure gives a seed and a shrunk run, which is as good a
 reproduction as any case.
 
 The larger cost is the one in the last section but one. A history property is
-evidence only about the runs it drew, and at #book-meta.bynk-version you can't
-see which runs those were. Pair each history property with cases for the
-sequences that need a shared key, and say in a comment which branches the
-cases cover.
+evidence only about the runs it drew and the state its steps can see. Pair
+each history property with cases for what the steps can't see, and say in a
+comment which branches the cases cover.
 
 The fast-check model at the start of the chapter would have caught
 `keeps-hold`: its ids come from a pool, so a release names a committed order,

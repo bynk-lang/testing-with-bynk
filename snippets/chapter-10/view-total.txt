@@ -12,18 +12,18 @@ shop.orders:
   ✓ someone else's order is not shown, nor is one never opened
   ✗ a placed order reserves the stock, charges the total, then commits
     expect v matches snapshot "the placed order"
-  snapshot "the placed order" differs (- stored, + actual); run with --update-snapshots to accept the change
-    {
-      "cents": 2500,
-      "id": "o1",
-      "owner": "alice",
-      "qty": 3,
-      "sku": "WDG-0001",
-  -   "status": "placed"
-  +   "status": "placed",
-  +   "total": 7500
-    }
-  at tests/shop/orders.bynk:151:2
+    snapshot "the placed order" differs (- stored, + actual); run with --update-snapshots to accept the change
+      {
+        "cents": 2500,
+        "id": "o1",
+        "owner": "alice",
+        "qty": 3,
+        "sku": "WDG-0001",
+    -   "status": "placed"
+    +   "status": "placed",
+    +   "total": 7500
+      }
+    at tests/shop/orders.bynk:151:2
   ✓ a declined card releases the stock and rejects the order
   ✓ a processor that cannot be asked is a 503, and the stock goes back
   ✓ out of stock is a 409, and no card is charged
@@ -40,9 +40,10 @@ shop.orders:
   ✓ a sku from a request is checked, and the line built from it is valid
   ✓ a smaller order is accepted whenever a larger one is
   ✓ the total does not depend on the sku
+  ✓ contract total
 
 shop.values:
   ✓ doc example values.bynk:13
   ✓ doc example values.bynk:72
 
-27 passed, 1 failed.
+28 passed, 1 failed.

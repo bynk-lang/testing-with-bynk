@@ -36,19 +36,15 @@ the shop it is deleted, and the real one takes its place.
 `tests/shop/returns.bynk` runs below `system`: the agent's rules, then each
 route with its caller given. `tests/shop/returns_system.bynk` runs the same
 entry points through the Worker's router and auth seam, including the
-failure principals for the cookie and the identity provider, a cross-site
+`live` socket's upgrade, the failure principals for the cookie and the identity provider, a cross-site
 form, and the refusals at the form, multipart and streamed boundaries.
 
-## Known limits at Bynk 0.915.0
+## Known limits at Bynk 0.940.0
 
-Both are fixed on Bynk's main branch (bynk-lang/bynk#5196, slice 1 of
-bynk-lang/bynk#5189), so the next release should lift them:
+- `bynk test --smoke` fails its two cases for `POST /returns/photo`: the
+  `File` that `Val` fabricates for the multipart form has no bytes
+  (bynk-lang/bynk#5437).
+- Against a target (`--against`), the three staff cases are refused as
+  unsupported, since a run can't mint an identity provider's token; pass
+  `--skip-unsupported`.
 
-- A case cannot open the `live` socket as `Staff`, an `Oidc` actor, at any
-  tier: below `system` the generated test does not type-check, and at
-  `system` only `Bearer` callers are presented. The unit cases join the
-  `Desk` agent directly with `tc.connection()` instead, and the system suite
-  has no WebSocket case.
-- When the release lands, replace each join with
-  `live.open(tc, "tab-1") by Staff("sam")`, and add a `system` case that watches the
-  desk through a real upgrade.

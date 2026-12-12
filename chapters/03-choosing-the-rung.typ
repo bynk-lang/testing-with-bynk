@@ -147,12 +147,14 @@ Nobody wrote a test called `contract fakeCharge`, but the run has one:
 )
 
 That last line is the runner's attack on all three `ensures`, with the
-`requires` keeping its generated charges positive. There is no
-`contract total` line. At #book-meta.bynk-version the runner attacks only a
-function whose parameters are all primitive or refined types, and `total`
-takes a record, so its contract is checked at the calls the tests make and nowhere
-else. Nothing in the run says so (#5214). That is why the shop keeps its two
-properties over `total`, below: they still generate order lines.
+`requires` keeping its generated charges positive. The orders suite has a
+`contract total` line too: `total` takes a record, and the runner draws
+whole `OrderLine`s to attack it.#footnote[
+  Before Bynk 0.923.1 the runner attacked only a function whose parameters
+  were all primitive or refined types, and skipped `total` without saying so
+  (#5214).
+] The shop's two properties over `total`, below, claim what no single call
+can.
 
 == Every value, related: a property <ix-03-property>
 
@@ -303,19 +305,27 @@ This is the first property a fast-check user writes for the fake processor:
   lang: "bynk",
 )
 
-It passes, and it adds nothing: it is `declines_over_the_limit` word for word,
-and the runner already attacks that clause as `contract fakeCharge`. Delete it. If a reader should see the limit, keep a
-case for one specific value instead, as the payments suite does with "a charge
-over 1,000.00 is declined".
+It would pass, and it adds nothing: it is `declines_over_the_limit` word for
+word, and the runner already attacks that clause as `contract fakeCharge`. The
+compiler refuses it:
 
-Bynk has a diagnostic for this, `bynk.contract.restated_by_test`, and the rule
-it enforces is the one to follow. At #book-meta.bynk-version the check is
-narrower than the rule. It fires only on a case that binds a call with `let`
-and then restates an arithmetic clause, so it never sees a property, and it
-never sees a clause written with `is`, which every contract in the shop is.
-This property compiles cleanly (#5213). The guide's chapter 6 meets the same
-rule one rung up, where `bynk.history.restates_invariant` refuses a history
-property that only repeats an invariant.
+#compiler-message[
+[bynk.contract.restated_by_test] Error: this `expect` restates the `ensures
+declines_over_the_limit` contract of `fakeCharge`, which is already checked at
+every call and by the runner \
+Note: a contract is checked everywhere for free — delete the restating test,
+or keep a `case` only for a specific witnessed value
+]
+
+Delete it. If a reader should see the limit, keep a case for one specific
+value instead, as the payments suite does with "a charge over 1,000.00 is
+declined".#footnote[
+  Before Bynk 0.923.1 the check fired only on a case that bound a call with
+  `let` and restated an arithmetic clause, so this property compiled cleanly
+  (#5213).
+] The guide's chapter 6 meets the same rule one rung up, where
+`bynk.history.restates_invariant` refuses a history property that only
+repeats an invariant.
 
 == Choosing <ix-03-choosing>
 
@@ -354,10 +364,8 @@ transition.
 
 The higher rungs sample. A property and a history check a bounded number of
 generated inputs, and a green run says that the runner found no
-counterexample, not that there is none. And the runner's reach is uneven at
-#book-meta.bynk-version: it attacks some contracts and not others, and doesn't
-tell you which, so look for the `contract` line in the run before relying on
-one.
+counterexample, not that there is none. Each contract the runner attacks has
+its own `contract` line in the run; look for it before relying on one.
 
 None of this replaces deciding what the claim is. The ladder tells you where a
 claim goes once you can state it; the next chapter starts on the values a

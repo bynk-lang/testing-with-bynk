@@ -6,13 +6,13 @@
 
 = Appendix: Issues cited <issues-cited>
 
-Where Bynk doesn't yet do what a chapter needs, the chapter says so where it
-matters, with the issue in `bynk-lang/bynk` that tracks it. Each is listed
-here, one row to an issue, with its state on 9 December 2026: still open,
-fixed in Bynk 0.923.1, released that day, or fixed on Bynk's main branch for a
-later release. The chapters describe #book-meta.bynk-version. Most of these
-issues were found while writing this book, which is drafted before Bynk 1.0
-partly so that they can be fixed first.
+Where Bynk didn't do what a chapter needed, the chapter cites the issue in
+`bynk-lang/bynk` that tracked it, in a footnote where it has since been fixed.
+Each is listed here, one row to an issue, with its state on 12 December 2026:
+fixed in Bynk 0.923.1, fixed in Bynk 0.940.0, or still open. The chapters
+describe #book-meta.bynk-version. Most of these issues were found while
+writing this book, which was drafted before Bynk 1.0 partly so that they could
+be fixed first.
 
 #figure(
   block(width: 100%)[
@@ -46,16 +46,17 @@ partly so that they can be fixed first.
       [5157], [`seed` takes only a raw JSON record, unchecked until the instance loads it; 0.923.1 adds a typed record of an earlier version, checked against the lock.], [10], [Fixed in 0.923.1],
       [5262], [A history property draws each call's arguments on their own, so a call that names what an earlier call made, such as releasing a reserved order, is almost never generated.], [11], [Fixed in 0.923.1],
       [5189], [A case can open a WebSocket only as a `Bearer` caller, at any tier, so an `Oidc` or cookie socket is tested by joining its agent directly.], [12], [Fixed in 0.923.1],
-      [5264], [Below `system`, the `expect` after a `Wire` or failure-principal call suggests consuming `CallOutcome`, the wrong type.], [12], [Open],
-      [5268], [`--coverage` lists the standard library's own files and counts them in the total.], [13], [Fixed on main],
-      [5269], [`--mutate` weakens `ensures` and `transition` clauses, which no passing case can kill, and `[test.mutate]` can't exclude a clause without its declaration's body.], [13], [Fixed on main],
+      [5264], [Below `system`, the `expect` after a `Wire` or failure-principal call suggests consuming `CallOutcome`, the wrong type.], [12], [Fixed in 0.940.0],
+      [5268], [`--coverage` lists the standard library's own files and counts them in the total.], [13], [Fixed in 0.940.0],
+      [5269], [`--mutate` weakens `ensures` and `transition` clauses, which no passing case can kill, and `[test.mutate]` can't exclude a clause without its declaration's body.], [13], [Fixed in 0.940.0],
       [5204], [`--smoke` writes a suite that does not check when a route takes a commons type, and none for some contexts.], [14], [Fixed in 0.923.1],
-      [5267], [A run `--against` a target follows a `303`, so a case can't see `SeeOther`.], [14], [Open],
-      [5270], [A run `--against dev` emits the remote retry helper and the in-process one under the same name, so the shop's `system` suites fail `tsc`.], [14], [Fixed on main],
-      [5271], [Against a target, an `Oidc` case fails at run time with a message about an in-process Worker, rather than being refused as unsupported.], [14], [Fixed on main],
-      [5272], [`--smoke` passes `RequestHeaders` to a streamed upload route, which takes `UploadHeaders`.], [14], [Fixed on main],
-      [5274], [A case can't claim by name that a function refused its `requires`: `violates` takes only an agent's rules.], [13], [Open],
-      [5281], [`--coverage` doesn't count lines that run inside a `system` case's in-process Workers.], [13], [Open],
+      [5267], [A run `--against` a target follows a `303`, so a case can't see `SeeOther`.], [14], [Fixed in 0.940.0],
+      [5270], [A run `--against dev` emits the remote retry helper and the in-process one under the same name, so the shop's `system` suites fail `tsc`.], [14], [Fixed in 0.940.0],
+      [5271], [Against a target, an `Oidc` case fails at run time with a message about an in-process Worker, rather than being refused as unsupported.], [14], [Fixed in 0.940.0],
+      [5272], [`--smoke` passes `RequestHeaders` to a streamed upload route, which takes `UploadHeaders`.], [14], [Fixed in 0.940.0],
+      [5437], [`Val` of a record with a `File` field leaves the file's bytes undefined, so `--smoke` faults on a `@multipart` route.], [14], [Open],
+      [5274], [A case can't claim by name that a function refused its `requires`: `violates` takes only an agent's rules.], [13], [Fixed in 0.940.0],
+      [5281], [`--coverage` doesn't count lines that run inside a `system` case's in-process Workers.], [13], [Fixed in 0.940.0],
     )
   ],
   caption: [Issues cited, and their state when the draft was checked.],

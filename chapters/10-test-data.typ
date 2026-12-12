@@ -131,11 +131,19 @@ touches it:
   lang: "bynk",
 )
 
-The seed writes the record and stops. The instance's first call loads it
-through the real path: the `__v` marker is read, the `migrate` step runs, and
-the result is checked against the agent's type. So the first case proves the
-step, and the second proves that a record from a build the code has never
-seen faults rather than being read as something it isn't.
+The first seed is typed: `at 1` names the schema version, and the fields are
+checked against the record `bynk.schema.lock` keeps for version 1, so a
+misspelt or missing field is a compile error, not a surprise at load.#footnote[
+  Before Bynk 0.923.1 a seed took only a raw JSON record, unchecked until the
+  instance loaded it (#5157).
+] The second can't be typed, since no build has written version 99, so it
+writes the raw JSON a future build might, `__v` marker and all.
+
+Either way the seed writes the record and stops. The instance's first call
+loads it through the real path: the `__v` marker is read, the `migrate` step
+runs, and the result is checked against the agent's type. So the first case
+proves the step, and the second proves that a record from a build the code
+has never seen faults rather than being read as something it isn't.
 
 The same tool reaches states no handler can. Chapter 2's case for the
 inventory's invariant used it without stopping on it: `reserve` guards
@@ -166,13 +174,6 @@ state; move the `seed` above the first use of the instance
 The instance has loaded its record by then, so a seed would leave what it
 holds and what is stored disagreeing. That is a state production never
 reaches either.
-
-At #book-meta.bynk-version the record is raw JSON, as the old build stored
-it, and nothing checks it against the old type until the instance loads it.
-Bynk's main branch adds a typed form, `seed Books("main") at 1 { … }`, checked
-against the type `bynk.schema.lock` recorded for that version (#5157). Once
-the pin moves past it, the ledger's first case can say `orders: 2` instead of
-escaping quotes.
 
 == Rows in a database <ix-10-rows-in-a-database>
 
@@ -285,7 +286,7 @@ The snapshot no longer matches, and the failure shows how:
   [The snapshot, out of date],
   source-between(
     read("../snippets/chapter-10/view-total.txt"), "  ✗ a placed order",
-    last: "  at tests/shop/orders.bynk",
+    last: "    at tests/shop/orders.bynk",
   ),
 )
 

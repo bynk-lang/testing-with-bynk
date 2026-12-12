@@ -78,9 +78,12 @@ against it:
 
 The case at the limit failed, and the case's own `expect` never ran. The call
 broke `declines_over_the_limit` (it declined a charge that wasn't over the
-limit), so the call faulted and the report names the clause and the arguments.
-At #book-meta.bynk-version the report prints the result as
-`[object Object]` (#5228); it was `Err(Declined)`.
+limit), so the call faulted and the report names the clause, the arguments
+and the result, `Err(Declined)`. It says which side of the `implies` held,
+`result is Err(_)`, and which failed, `cents > 100000`.#footnote[
+  Before Bynk 0.923.1 the report printed a `Result` as `[object Object]`
+  (#5228).
+]
 
 The case of nothing failed for a different reason. A charge of 0 breaks
 `a_charge_is_positive`, and a broken `requires` blames the caller: the case is
@@ -92,21 +95,24 @@ for a line at 0 is a `400` before any charge is made.
 
 == By the runner <ix-06-by-the-runner>
 
-The off-by-one run has a fourth line: `✓ contract fakeCharge`. That is the
+The off-by-one run has a fourth line: `✗ contract fakeCharge`. That is the
 runner's attack. For each contracted function the suite can reach, it
 generates arguments the way `for all` does, throws away those that break a
 `requires`, calls the function, and checks every `ensures`. It is the property
 of chapter 5, written for you from the contract.
 
-It passed, against a function with a bug. The attack drew `cents` as a plain
-`Int`, positive because of the `requires`, and never drew 100,000. Nothing in
-the type says 100,000 is special; only the contract does, and at
-#book-meta.bynk-version the generator doesn't read it. Worse, a plain `Int` is
-drawn either small (up to 1,000) or anywhere up to about two billion, so the
-whole range from 1,000 to 100,000 is almost never tried (#5227).
+It found the bug on its fourth case, at exactly 100,000. Nothing in the type
+says 100,000 is special; only the contract does, and the attack reads it.
+Besides drawing a plain `Int` across every power of ten, it tries each integer
+literal the clauses name, one below it and one above it, so a limit written in
+the contract is a value the attack always tries.#footnote[
+  Before Bynk 0.923.1 the attack read nothing from the contract, and a plain
+  `Int` was almost never drawn between 1,000 and 100,000, so this run passed
+  against the bug (#5227).
+]
 
 #lead-in[
-The attack does find a limit typed wrong by enough. Here the copy declines
+A limit typed wrong by more is found the same way. Here the copy declines
 everything over 100:
 ]
 
@@ -120,21 +126,23 @@ the shrunk counterexample, and the clause. `cents = 101` is as small as a
 counterexample gets, one over the wrong limit.
 
 So the two checks split the work. The attack finds what is wrong across the
-range of the types; the call guard turns every case into a check of every
-clause, at the values the case chose. A boundary the contract names, such as
-100,000, needs a case that calls at it. The shop has one: "the limit itself
-is approved" in `tests/shop/payments.bynk` authorises exactly 100,000, and
-with the off-by-one contract its call fails at the guard. The case need claim nothing of its
-own: the contract does the judging.
+range of the types and at the edges the contract names; the call guard turns
+every case into a check of every clause, at the values the case chose. A
+boundary that matters still deserves a case a reader can see. The shop has
+one: "the limit itself is approved" in `tests/shop/payments.bynk` authorises
+exactly 100,000, and with the off-by-one contract its call fails at the guard.
+The case need claim nothing of its own: the contract does the judging. And
+an edge the contract computes, rather than writing as an integer or naming as
+an `Int` constant, is not one the attack knows to try.
 
 == When the runner doesn’t attack <ix-06-when-the-runner-doesnt-attack>
 
-There is no `contract total` line in the shop's run. `total` takes an
-`OrderLine`, and at #book-meta.bynk-version the runner attacks only functions
-whose parameters are all plain or refined types (#5214). The run doesn't say
-so. Its contract is still checked at every call, so every case that places an
-order checks it for that order's line, and the two properties over `total` in
-chapter 5 do the generating.
+The runner attacks a function whenever it can draw every parameter, records,
+sums, lists and `Option`s included. The shop's `total` takes an `OrderLine`,
+and its run has a `contract total` line: the attack draws whole lines.#footnote[
+  Before Bynk 0.923.1 the runner attacked only functions whose parameters were
+  all plain or refined types, and skipped `total` without saying so (#5214).
+]
 
 The rule to take away is to look for the line. A contracted function with no
 `contract` line in the run is checked only where the tests call it.
@@ -171,9 +179,8 @@ example in a bug report, the order a customer complained about. A property
 beats both when the claim relates two calls, which no single call can check.
 
 And a test that says what a contract already says is the one to delete.
-Chapter 3's restates check, `bynk.contract.restated_by_test`, is the
-compiler's attempt to point it out, and at #book-meta.bynk-version it points
-at few of them (#5213).
+Chapter 3's restates check, `bynk.contract.restated_by_test`, points it out:
+it refuses a case or a property whose `expect` only repeats an `ensures`.
 
 == What it costs <ix-06-what-it-costs>
 

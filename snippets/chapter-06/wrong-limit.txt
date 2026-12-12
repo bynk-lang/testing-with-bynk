@@ -3,10 +3,12 @@ Running tests...
 shop.payments:
   ✓ a small charge is approved
   ✗ contract fakeCharge
-    property failed after 6 cases (seed 0x5eed)
-  shrunk counterexample:  reference = "", cents = 101
-  contract violated: postcondition `declines_over_the_limit` of fakeCharge (reference=, cents=101, result=[object Object])
-  reproduce: bynk test tests/shop/charges.bynk --seed 0x5eed
+    property failed after 3 cases (seed 0x5eed)
+    shrunk counterexample:  reference = "", cents = 101
+    contract violated: postcondition `declines_over_the_limit` of fakeCharge (reference="", cents=101, result=Err(Declined))
+    the antecedent held: result is Err(_)
+    failed: cents > 100000
+    reproduce: bynk test tests/shop/charges.bynk --seed 0x5eed
 
 shop.values:
   ✓ doc example values.bynk:13

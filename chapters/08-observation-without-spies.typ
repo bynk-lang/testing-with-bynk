@@ -110,12 +110,15 @@ file):
   read("../snippets/chapter-08/broken.txt"),
 )
 
-Each failure names the claim and the line. It doesn't say what was recorded
-instead: whether `Pay.authorise` was called with the wrong amount, called
-twice, or not called at all. vitest's `toHaveBeenCalledWith` prints every call
-it received, and at #book-meta.bynk-version Bynk's report doesn't
-(#5255). Until it does, the quickest way to see the calls is to bind
-them.
+Each failure names the claim and the line, and a failed observation says what
+was recorded instead, as vitest's `toHaveBeenCalledWith` prints every call it
+received. `Pay.authorise` was called once, for 2,500 where the order came to
+7,500; `Stock.release` wasn't called at all.#footnote[
+  Before Bynk 0.923.1 a failed observation reported only its clause and line
+  (#5255).
+] The fourth failure says less. Its claim is a call to `any`, with a function
+the runner can't see inside, so, like chapter 1's helper, it reports no
+values.
 
 == The calls as a value <ix-08-the-calls-as-a-value>
 
@@ -137,20 +140,6 @@ entry and then the second. The requirement is that each order is charged its own
 charges happen in a particular order, so the claim doesn't fix one. A
 parameter whose type is `Secret` or `Authorization` is left out of the
 record, so a trace can't leak one into a failure report.
-
-#lead-in[
-`trace` is also the way round the gap above. Add `expect trace(Pay.authorise)
-== []` to the failing case, run it against the broken copy, and the report
-prints the calls as its `actual` side:
-]
-
-#code-listing(
-  [The calls, printed],
-  read("../snippets/chapter-08/traced.txt"),
-)
-
-One call, for 2,500 where the order came to 7,500. Take the line out again
-once it has told you that.
 
 == Issue order <ix-08-issue-order>
 

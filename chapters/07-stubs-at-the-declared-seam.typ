@@ -219,11 +219,14 @@ suite on the adapter can stub `Fetch` and run the real binding:
   lang: "bynk",
 )
 
-The suite claims results only. The request the binding sends, its URL, its
-credentials and its idempotency key, is checked by the shop's binding tests,
-which test the TypeScript as TypeScript. And at #book-meta.bynk-version,
-observing `Fetch` in an adapter's suite doesn't compile (#5254). `Secrets` needs no stub: under test it reads the case's `env` block, so the
-first case, with no `env`, has no API key. `answer` is an ordinary function
+The suite claims results, and whether the binding called `Fetch` at all:
+with no key it never does, and an authorisation is one call.#footnote[
+  Before Bynk 0.923.1, observing a capability in an adapter's suite emitted
+  TypeScript that didn't compile (#5254).
+] What the request holds, its URL, its credentials and its idempotency key,
+is checked by the shop's binding tests, which test the TypeScript as
+TypeScript. `Secrets` needs no stub: under test it reads the case's `env`
+block, so the first case, with no `env`, has no API key. `answer` is an ordinary function
 in the suite, which keeps the stubs short. A stub can't compute, but the value
 on its right can call a function.
 
@@ -233,11 +236,10 @@ outcome each of the processor's answers is, at the seam its binding declared.
 Neither stub carries a rule.
 
 #lead-in[
-The adapter's seam has to be stubbed from the adapter's suite. A case in the
-payments suite that stubs `Fetch` for the binding to find compiles at
-#book-meta.bynk-version, but the stub never reaches the binding. The suite is
-at `integration`, where the real adapter runs, so the binding is there to
-find it; at `unit` there is no `Gateway` provider at all:
+The adapter's seam can also be stubbed from further up. A case in the
+payments suite can stub `Fetch` for the binding to find, as long as the
+suite is at `integration`, where the real adapter runs; at `unit` there is no
+`Gateway` provider at all:
 ]
 
 #code-listing(
@@ -246,11 +248,17 @@ find it; at `unit` there is no `Gateway` provider at all:
   lang: "bynk",
 )
 
-The run is in the next section's transcript: the binding reports that
-`Fetch.send` is not stubbed. The checker accepts the stub because `Fetch` is
-reachable through a consumed context, and the harness doesn't hand it on
-(#5253). Until that changes, stub a seam from the suite of the code
-that declares it.
+The run is in the next section's transcript, and the case passes: the
+checker accepts the stub because `Fetch` is reachable through a consumed
+context, and the harness hands it on to the binding.#footnote[
+  Before Bynk 0.923.1 the checker accepted this stub, but it never reached the
+  binding, and an adapter capability that no case in the suite stubbed
+  crashed with a `TypeError` (#5253).
+] It is still usually the wrong place. A case like this one claims two
+things at once, what the binding makes of a `402` and what payments makes of
+a decline, and each already has its own suite at its own seam. Stub a seam
+from the suite of the code that declares it, and reach further only for a
+case about the two together.
 
 == When nothing is stubbed <ix-07-when-nothing-is-stubbed>
 
@@ -276,10 +284,7 @@ Two cases, one with `Gateway` stubbed and one without:
 )
 
 The case faults, and the fault names the operation. Compare the `undefined`
-a forgotten `mockResolvedValue` returns. There is one gap at
-#book-meta.bynk-version: if no case in the suite stubs `Gateway`, the case
-with nothing stubbed fails with a `TypeError` from the harness instead
-(#5253).
+a forgotten `mockResolvedValue` returns.
 
 == Services and agents <ix-07-services-and-agents>
 

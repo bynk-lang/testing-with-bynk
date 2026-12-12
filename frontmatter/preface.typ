@@ -32,10 +32,11 @@ rebuilt here; the chapters read their tests.
 
 Every listing, every refusal and every test run in this book was checked
 against Bynk #book-meta.bynk-version by the gates in its repository, which
-rebuild the snippets and rerun the transcripts. Where Bynk didn't yet do what
-a chapter needed, the chapter says so, cites the issue, and shows the way
-round it. The book was drafted before Bynk 1.0 partly to find those gaps, and
-the appendix of issues says which have since been fixed.
+rebuild the snippets and rerun the transcripts. The book was drafted before
+Bynk 1.0 partly to find the places where Bynk didn't yet do what a chapter
+needed. Nearly all were fixed before it was finished; a footnote marks each
+place where one changed what the chapter shows, and the appendix of issues
+lists them all.
 
 The online Bynk Book remains the testing reference, and _Building with Bynk_'s
 chapter on testing remains the place to start. This book is the middle of the

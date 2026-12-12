@@ -167,25 +167,23 @@ The case stopped at its first failure. Its last claim, `expect holding == 4`,
 is wrong too, but it never ran, so the report says nothing about it. Put the
 claim most likely to explain a failure first.
 
-The second failure says much less. Its claim is two comparisons joined by
-`&&`, and at #book-meta.bynk-version a failure reports values only for a
-single comparison at the top of the predicate, or for an `is`. For `&&`, `||`
-and `implies` it reports the claim and the line, and not which half failed or
-what `holding` and `left` were (#5217). The third failure shows the same is
-true of a call: `expect accounted(left, holding, 9)` reports no values,
-because the runner can't see inside the function.
+The second claim is two comparisons joined by `&&`, and the report says which
+half failed, `holding == 2`, and gives that half's values.#footnote[
+  Before Bynk 0.923.1 a failed `&&`, `||` or `implies` reported only the
+  claim and the line (#5217).
+] The third failure says much less:
+`expect accounted(left, holding, 9)` reports no values, because the runner
+can't see inside the function.
 
 So write one claim per `expect`. `expect holding == 2` and
-`expect left + holding == 10`, on two lines, would each report their own
-values. The rule costs nothing, and it is how the shop's suites are written.
-
-One more trap catches almost everyone who breaks a case on purpose to see a
-report. Bind a literal and compare it with a different one, as in
-`let expected = 7` followed by `expect expected == 3`, and at
-#book-meta.bynk-version the build fails, not the case. The TypeScript it emits
-compares two different literal types, `tsc` refuses it, and the error is
-`bynk.codegen.tsc_failed` (#5215). Give the binding its type,
-`let expected: Int = 7`, and the case builds and fails as it should.
+`expect left + holding == 10`, on two lines, each report their own values,
+whichever fails. The rule costs nothing, and it is how the shop's suites are
+written.#footnote[
+  Bynk 0.923.1 also fixed a trap for anyone who breaks a case on purpose to
+  see a report: binding a literal, `let expected = 7`, and comparing it with a
+  different one, `expect expected == 3`, failed the build with
+  `bynk.codegen.tsc_failed` rather than the case (#5215).
+]
 
 == `expect` belongs to a case <ix-01-expect-belongs-to-a-case>
 
@@ -229,15 +227,16 @@ The orders suite has one, used by every case that places an order:
 A helper like `widgets()` is shared set-up, the job `beforeEach` and a test
 factory do in vitest. The claims stay in the cases, one to an `expect`,
 where the runner can report them. Chapter 4 shows what could replace even this
-helper, and why, at the pinned release, it stays.
+helper, and why it stays.
 
 == What it costs <ix-01-what-it-costs>
 
 There is no matcher library to learn, and also none to reach for. The partial
-matchers and the custom ones go, and with them the reports they wrote: at
-#book-meta.bynk-version a claim whose failure you want explained must be a
-single comparison or an `is`. The convention of one claim per `expect` makes
-that cheap, but it is a convention, and nothing enforces it.
+matchers and the custom ones go, and with them the reports they wrote: a
+claim whose failure you want explained must be a comparison, an `is`, or
+those joined by `&&`, `||` and `implies`, and not a call to a helper. The
+convention of one claim per `expect` makes that cheap, but it is a
+convention, and nothing enforces it.
 
 There is no `beforeAll`, no shared fixture across cases, and no nesting. Each
 case starts from empty storage and sets up what it needs, so a case that needs

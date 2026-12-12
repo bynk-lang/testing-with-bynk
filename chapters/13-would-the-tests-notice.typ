@@ -43,7 +43,7 @@ read:
 )
 
 Seventy-seven per cent is a number, and the number isn't the point. The list
-is. Lines 318 to 327 are the body of `POST /orders/:id/cancel`, the route a
+is. Lines 317 to 326 are the body of `POST /orders/:id/cancel`, the route a
 customer uses to cancel an order. No case in any suite had called it. Chapter 6
 of the guide gave the order its cancel, chapter 11 of this book made
 cancelling a transition, and the transitions have been checked on every commit
@@ -51,11 +51,12 @@ since. Yet no suite ever sent the request that cancels an order and gives
 its stock back. The end-to-end script in the shop's repository does, so the route
 worked. But nothing in `bynk test` would have noticed if it stopped.
 
-The other gaps are the same kind. Lines 305 to 309 are `GET /orders/:id`
+The other gaps are the same kind. Lines 304 to 308 are `GET /orders/:id`
 answered for the order's owner; the only cases that called it were the
-refusals in chapter 12, which never reach the handler. Line 241 is the `409`
-for an order id that is already in use. Lines 347 to 349 are the admin's
-restock route.
+refusals in chapter 12, which never reach the handler. Line 240 is the `409`
+for an order id that is already in use. Lines 346 to 348 are the admin's
+restock route. Lines 12 and 20 are the two actors, which only a `system` case
+runs, and that copy of the shop has no `system` suite.
 
 #lead-in[
 Four cases now drive them:
@@ -86,21 +87,22 @@ The whole table, after:
   lang: "text",
 )
 
-Three rows are not the shop's. `bynk.bynk`, `cloudflare.bynk` and
-`types.bynk` are Bynk's own declarations of its capabilities and types, and at
-#book-meta.bynk-version the table lists them and counts them in the total
-(#5268). Read the `src/` rows.
+The table lists the project's own files and nothing else.#footnote[
+  Before Bynk 0.940.0 it also listed Bynk's own `bynk.bynk`,
+  `cloudflare.bynk` and `types.bynk` and counted them in the total (#5268).
+] It counts what every tier ran, `system` included. Line 20 of `orders.bynk`,
+the `Admin` actor's predicate that the token carries an `admin` claim, is
+covered: a `unit` case writes `by Admin("root")` and is given an admin, so
+only a `system` case, with a real token, runs the predicate, and the shop's
+`system` cases do.#footnote[
+  Before Bynk 0.940.0 `--coverage` didn't count what ran inside the
+  in-process Workers of a `system` case, so a route tested only at `system`
+  read as never run (#5281).
+]
 
 What is left in `orders.bynk` is worth reading too, because not every
-uncovered line is a missing case. Line 20 is the `Admin` actor's predicate,
-that the token carries an `admin` claim. A `unit` case writes
-`by Admin("root")` and is given an admin, so only a `system` case, with a
-real token, runs the predicate. The shop's `system` cases do, but at
-#book-meta.bynk-version `--coverage` doesn't count what runs inside the
-in-process Workers of a `system` case (#5281). Every row here is what
-the other tiers ran, and a route tested only at
-`system` reads as never run. Lines 200 and 203 turn a pending and a
-rejected status into text for a view, and line 308 is the `404` for an order
+uncovered line is a missing case. Lines 199 and 202 turn a pending and a
+rejected status into text for a view, and line 307 is the `404` for an order
 nobody may see. Each could have a case. The question to ask of each line is
 whether a bug there would matter, and whether any case would show it. A
 percentage can't answer that.
@@ -122,7 +124,7 @@ killed. One that every case still passes has survived, and the report lists
 it. Nothing in the working tree is written, and the unmutated suites must pass
 first.
 
-The shop's CI mutates everything: sixty mutants, in about four minutes on four
+The shop's CI mutates everything: fifty-six mutants, in about four minutes on four
 jobs. One declaration is enough to read.
 
 #lead-in[
@@ -140,14 +142,14 @@ Mutating it alone, with `--mutate --only shop.payments.fakeCharge`:
 ]
 
 #code-listing(
-  [Seven mutants],
+  [Five mutants],
   read("../snippets/chapter-13/fake-charge.txt"),
   lang: "text",
 )
 
 The body's mutants are all killed. Making the limit `>=`, or the condition
 always `true` or always `false`, fails a case, so the suite would notice a
-change to what the fake does. The fourth mutant turns `==` into `!=` in the
+change to what the fake does. The second mutant turns `==` into `!=` in the
 third `ensures`. It is killed too, because chapter 6's checked contract fails
 on the first approved charge. The first mutant is killed as well, but only
 since the shop gained a case for it, which the next section shows.
@@ -178,11 +180,14 @@ The case that kills it, from `tests/shop/payments.bynk`:
   lang: "bynk",
 )
 
-The case claims only that the call faults. It would rather name
-`a_charge_is_positive`, as `violates` names an agent's rule, but at
-#book-meta.bynk-version `violates` takes only an agent's rules, and a
-function's precondition can't be claimed by name (#5274). `faults` is enough
-to kill the mutant: with `>=`, the charge is approved and nothing faults.
+The case names the precondition the call breaks, as `violates` names an
+agent's rule. The name is qualified, `fakeCharge.a_charge_is_positive`,
+because the case calls the `Processor` capability and the precondition
+belongs to the function behind it; a bare name is looked up only on the
+function the case calls directly.#footnote[
+  Before Bynk 0.940.0 `violates` took only an agent's rules, and the case
+  could claim only that the call faulted (#5274).
+] With `>=` the charge is approved, nothing is refused, and the case fails.
 
 Whether the case is worth keeping is a judgement, and the mutant only asked
 the question. No caller sends 0 today. Chapter 3 deleted a property that
@@ -196,33 +201,24 @@ wherever it is called from. Had the bound been in `fakeCharge`'s parameter
 type, the mutant would have been the thing to explain, not the case to
 write.
 
-The two survivors left are equivalent, and for a reason worth knowing. Each
-is inside an `ensures`, and each makes the clause weaker. `result is Err(_)
-implies cents > 100000` becoming `cents >= 100000` still holds for every
-charge the unchanged body declines. A weaker promise is kept wherever the
-stronger one was. While the body is unchanged, no case can make the weaker
-clause fail. The fourth mutant was killed because `!=` made its clause one
-the body breaks on every approved charge.
-
-The shop's full report has four survivors, and the other two are the same
-kind. One is in `total`'s `ensures`. The other is in the order's transition
-`line_is_fixed_once_opened`, whose consequent `&&` becomes `||`.
-A weakened transition can be killed, but only by a case that `violates` it,
-and no handler of `Order` comes near changing a line once it is opened, so
-there is no such case to write.
-
-At #book-meta.bynk-version `--mutate` makes these weakening mutants in rules
-anyway, and `[test.mutate]` can exclude a whole declaration but not one of
-its clauses (#5269). Excluding `payments.fakeCharge` would drop its body's
-mutants, which are the ones that matter.
-
-#lead-in[
-So the shop records its answer in `bynk.toml`, beside the setting:
+Nothing survives, and one kind of mutant was never made. Weakening an
+`ensures` or a `transition`, as `cents > 100000` becoming `cents >= 100000`
+in the consequent of `declines_over_the_limit` would, makes a promise that
+the unchanged body still keeps, since a weaker promise is kept wherever the
+stronger one was. No case could kill such a mutant, so `--mutate` doesn't
+make one.#footnote[
+  Before Bynk 0.940.0 it did, and the shop's report carried four such
+  survivors, explained in `bynk.toml` (#5269).
 ]
 
+An equivalent survivor can still turn up elsewhere, as a change to the body
+that no input can tell from the original. `[test.mutate]` in `bynk.toml` can
+exclude a declaration, or one of its clauses, but excluding drops every
+mutant there, so the shop records its answer instead:
+
 #code-listing(
-  [The survivors, explained],
-  source-between(read(shop + "bynk.toml"), "# Four mutants survive", last: "[test.mutate]"),
+  [What `--mutate` leaves alone],
+  source-between(read(shop + "bynk.toml"), "# What `bynk test --mutate` leaves alone", last: "exclude"),
   lang: "toml",
 )
 
@@ -241,9 +237,8 @@ an `if` on a local `Bool` made `true`.
 The shop's CI publishes both reports on every pull request, in the job's
 summary, and neither is a gate. A coverage gate rewards cases that run lines
 without claiming anything about them. A mutation gate, `--mutate-fail-under`
-with a percentage, would fail on the four equivalent survivors until someone
-excluded them, and at #book-meta.bynk-version excluding them costs the
-mutants worth having.
+with a percentage, would pass today, and fail the first time an equivalent
+survivor turned up, until someone excluded it and the mutants around it.
 
 A report a reviewer reads is the right weight for both. A pull request that
 adds a route and no case shows up as a new run of uncovered lines. One that
@@ -255,8 +250,8 @@ without changing the report.
 == What it costs <ix-13-what-it-costs>
 
 Coverage costs little: it is the ordinary run, with the runtime counting
-lines. Mutation costs a run of the affected suites per mutant. Sixty mutants
-is four minutes for the shop, and a project ten times the size pays ten times
+lines. Mutation costs a run of the affected suites per mutant. Fifty-six mutants
+is about four minutes for the shop, and a project ten times the size pays ten times
 as much, which is why `--changed` and `--only` exist.
 
 The larger cost is reading. Every survivor needs a decision, a case or an

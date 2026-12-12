@@ -1,6 +1,6 @@
 --- a/src/shop/orders.bynk
 +++ b/src/shop/orders.bynk
-@@ -180,6 +180,7 @@
+@@ -179,6 +179,7 @@
  	sku: Sku,
  	qty: Quantity,
  	cents: Cents,
@@ -8,7 +8,7 @@
  }
  
  type StockRequest = {
-@@ -220,6 +221,7 @@
+@@ -219,6 +220,7 @@
  				sku: l.sku,
  				qty: l.qty,
  				cents: l.cents,
@@ -16,7 +16,7 @@
  			})
  		} else {
  			None
-@@ -289,6 +291,7 @@
+@@ -288,6 +290,7 @@
  													sku: body.sku,
  													qty: body.qty,
  													cents: body.cents,
@@ -24,7 +24,7 @@
  												})
  											},
  										}
-@@ -337,6 +340,7 @@
+@@ -336,6 +339,7 @@
  							sku: v.sku,
  							qty: v.qty,
  							cents: v.cents,
