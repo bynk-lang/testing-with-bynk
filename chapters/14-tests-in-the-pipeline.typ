@@ -113,15 +113,12 @@ written, before anyone has thought about its cases, and that it keeps up with
 the routes without being edited. `--smoke --print` prints the suites instead
 of running them, as a start for a real suite.
 
-At #book-meta.bynk-version the smoke doesn't run on the shop. The suite it
-writes for the ledger names `Sku` without `uses shop.values`, so it doesn't
-check, and it writes none for the orders context (#5204, fixed on Bynk's
-main branch). On the returns desk it also passes the wrong type of headers to
-the streamed photo route (#5272). The shop's CI runs the smoke step with
-`continue-on-error` and a comment that names the issue. When the pin moves
-past the fix, someone has to take `continue-on-error` off, so that the smoke
-becomes a gate rather than a step whose failures nobody sees. The comment is
-there to be found by whoever moves the pin.
+On the shop the smoke writes eighteen cases for eight routes, and they pass.
+The shop's CI runs it as a gate. On the returns desk, at #book-meta.bynk-version, two of its cases fail
+with a `TypeError` on the `@multipart` photo route: the `File` that `Val`
+fabricates for the form has no bytes to send (#5437). A failing smoke case
+is either a bug in the route or one in the smoke, and this one is the
+smoke's.
 
 == Against a running system <ix-14-against-a-running-system>
 
@@ -176,15 +173,13 @@ A case that moves the clock, seeds a database, delivers a queue message or
 runs a cron handler is refused the same way. `--skip-unsupported` skips each
 one instead and names it, so the run says what it didn't test.
 
-At #book-meta.bynk-version the shop's `system` suites don't get that far
-against `dev`: the TypeScript generated for them doesn't type-check, because a
-helper the remote run adds has the same name as one the in-process run
-already has (#5270). The returns desk does compile, and shows a second
-limit. Its form cases expect a `303`, and the remote driver follows the
-redirect and reports the page at the other end (#5267). Its staff cases,
-signed in through `Oidc`, fail at run time rather than being refused as
-unsupported (#5271). So the in-process `system` run stays the shop's gate,
-and the remote run waits for a release.
+Against `dev`, the shop's three cases that use only public routes run and
+pass, and `--skip-unsupported` names the six it skipped. The returns desk's
+seven customer cases pass too, its `303`s included, and its three staff
+cases are refused before anything runs: they sign in through `Oidc`, and a
+run against a target can't mint a token the identity provider would
+sign. So the remote run tests less than the in-process one, as it should: it is
+the check that the real runtime agrees, not a second copy of the suite.
 
 == When a case needs a debugger <ix-14-when-a-case-needs-a-debugger>
 

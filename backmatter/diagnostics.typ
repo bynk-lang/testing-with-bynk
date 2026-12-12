@@ -24,7 +24,6 @@ below describe the codes at #book-meta.bynk-version.
         text(weight: "semibold")[What it refuses],
         text(weight: "semibold")[Chapters],
       ),
-      [`bynk.codegen.tsc_failed`], [The TypeScript generated for a program that checked doesn't type-check: a compiler bug, not the program's.], [1],
       [`bynk.contract.restated_by_test`], [A test repeats a function's `ensures`, which every call already checks.], [3, 6],
       [`bynk.expect.faults_not_effect`], [`faults` is given a value rather than the effectful call that could throw.], [2],
       [`bynk.expect.outside_case`], [`expect` is used outside a `case`, where no runner can report it.], [1],
@@ -51,7 +50,6 @@ below describe the codes at #book-meta.bynk-version.
       [`bynk.val.literal_violates`], [A pinned `Val[T](…)` literal breaks `T`'s refinement.], [4],
       [`bynk.val.needs_pin`], [A bare `Val[T]` can't fabricate the type, as for a `Matches` pattern, and needs a pin or an `@example`.], [4],
       [`bynk.val.outside_test`], [`Val` is used outside test code.], [4],
-      [`bynk.val.pin_unsupported`], [A pin is given for a sum, record or opaque type, which takes none.], [4],
     )
   ],
   caption: [Diagnostics the chapters name.],

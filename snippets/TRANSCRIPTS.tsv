@@ -38,19 +38,18 @@
 chapter-03/test-run.txt	test	shop	shop.payments:	  ✓ contract fakeCharge
 chapter-01/failures.txt	test-fail	chapter-01/broken
 chapter-02/failures.txt	test-fail	chapter-02/broken
-chapter-04/opaque-run.txt	test-fail	chapter-04/opaque
+chapter-04/opaque-run.txt	test	chapter-04/opaque
 chapter-05/failures.txt	test-fail	chapter-05/broken
 chapter-06/off-by-one.txt	test-fail	chapter-06/off-by-one
 chapter-06/wrong-limit.txt	test-fail	chapter-06/wrong-limit
 chapter-07/unstubbed.txt	test-fail	chapter-07/unstubbed
 chapter-08/broken.txt	test-fail	chapter-08/broken
 chapter-08/moved-log.txt	test-fail	chapter-08/moved-log
-chapter-08/traced.txt	test-fail	chapter-08/traced
 chapter-10/view-total.txt	test-fail	chapter-10/view-total
 chapter-10/view-total-accepted.txt	test	chapter-10/view-total-accepted
 chapter-11/keeps-hold.txt	test-fail	chapter-11/keeps-hold
 chapter-11/stale-twice.txt	test-fail	chapter-11/stale-twice
-chapter-13/uncovered.txt	run	chapter-13/uncovered	  src/shop/orders.bynk     ▓▓▓▓▓▓··   77%   (86/112 lines)  uncovered: 12, 20, 200, 202-203, 241, 305-309, 313, 318-327, 333, 347-349	  src/shop/orders.bynk     ▓▓▓▓▓▓··   77%   (86/112 lines)  uncovered: 12, 20, 200, 202-203, 241, 305-309, 313, 318-327, 333, 347-349	--coverage
+chapter-13/uncovered.txt	run	chapter-13/uncovered	  src/shop/orders.bynk     ▓▓▓▓▓▓··   77%   (86/112 lines)  uncovered: 12, 20, 199, 201-202, 240, 304-308, 312, 317-326, 332, 346-348	  src/shop/orders.bynk     ▓▓▓▓▓▓··   77%   (86/112 lines)  uncovered: 12, 20, 199, 201-202, 240, 304-308, 312, 317-326, 332, 346-348	--coverage
 chapter-13/coverage.txt	run	shop	Coverage	  total                    ▓▓▓▓▓▓▓·   93%   (472/509 lines)	--coverage
 chapter-13/fake-charge.txt	run	shop			--mutate --only shop.payments.fakeCharge
 chapter-14/doc-examples.json	run	shop			--format json --suite shop.values

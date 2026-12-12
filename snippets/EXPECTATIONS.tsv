@@ -16,7 +16,6 @@ chapter-02/bound-fault	fail	bynk.expect.faults_not_effect
 chapter-04/needs-pin	fail	bynk.val.needs_pin
 chapter-04/stale-example	fail	bynk.types.example_violates
 chapter-04/plain-string	fail	bynk.val.unsupported_kind
-chapter-04/pin-opaque	fail	bynk.val.pin_unsupported
 chapter-04/pin-zero	fail	bynk.val.literal_violates
 chapter-07/stub-body	fail	bynk.parse.expected_token
 chapter-07/rhs-type	fail	bynk.stub.rhs_type
@@ -29,3 +28,5 @@ chapter-09/after-int	fail	bynk.stub.after_type
 chapter-10/refused	fail	bynk.test.seed_after_use,bynk.d1.sql_invalid,bynk.test.peek_write,bynk.test.snapshot_needs_unit_suite
 chapter-11/restates	fail	bynk.history.restates_invariant
 chapter-12/refused	fail	bynk.test.wire_needs_system,bynk.test.forged_needs_system,bynk.test.expired_needs_bearer_route
+chapter-03/restates	fail	bynk.contract.restated_by_test
+chapter-05/restates-range	fail	bynk.property.restates_refinement

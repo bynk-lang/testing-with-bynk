@@ -1,10 +1,5 @@
 // The returns desk as the Worker it deploys as: each entry point through the
-// real router and the real auth seam.
-//
-// The `live` socket is missing: Bynk 0.915.0 opens a WebSocket at `system`
-// only as a `Bearer` caller, and `Staff` is `Oidc` (bynk-lang/bynk#5189). The
-// fix is on Bynk's main branch; from the next release this suite gains a case
-// that watches the desk through a real upgrade.
+// real router and the real auth seam, the `live` socket's upgrade included.
 
 suite shop.returns as system {
 	uses shop.values
@@ -125,5 +120,26 @@ suite shop.returns as system {
 		expect audience is Rejected(Unauthorized)
 		expect alg is Rejected(Unauthorized)
 		expect sub is Rejected(Unauthorized)
+	}
+
+	case "staff watching the desk hear a decision through a real socket" {
+		let tc = TestConnection[DeskFrame]()
+		let _ <- live.open(tc, "tab-1") by Staff("sam")
+		let _ <- web.POST("/returns", ReturnForm {
+			orderId: orderIdFrom("o15"),
+			sku: skuFrom("widget"),
+			reason: "faulty",
+		}) by Customer("alice")
+		let r <- desk.POST(
+			"/desk/returns/:orderId/:sku",
+			orderIdFrom("o15"),
+			skuFrom("widget"),
+			Decision { approve: true }
+		) by Staff("sam")
+		expect r is Ok("approved")
+		expect tc.sent() == [
+			Filed(orderIdFrom("o15"), skuFrom("widget"), "faulty"),
+			Decided(orderIdFrom("o15"), skuFrom("widget"), true),
+		]
 	}
 }

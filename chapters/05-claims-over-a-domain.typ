@@ -73,8 +73,7 @@ The sku is drawn too, and here the generator does what `Val` can't. A
 `for all s: Sku` draws strings from the pattern itself, `"PCQ-2631"` and
 `"AAA-0000"` and the rest, by walking the regular expression; the `@example`
 plays no part. So a property over a patterned type covers more than the one
-value a case would get, and the opaque-type bug of chapter 4 (#5223) doesn't
-reach it.
+value a case would get.
 
 == What the runner draws <ix-05-what-the-runner-draws>
 
@@ -130,21 +129,15 @@ counterexample, the claim it broke, and a line to paste to see it again.
 The field-by-field version failed on its second case, which was the upper
 boundary: 1,000 units at the largest price. Then the runner _shrank_ it,
 trying smaller values for each binding and keeping any that still failed, and
-reports `qty = 19, cents = 624986`. That is a line that comes to 11,874,734
-cents, and a reader can see at once why it fails.
+reports `qty = 2, cents = 5000001`. That is a line that comes to 10,000,002
+cents, two over the limit, and it is the boundary itself: one unit can't
+fail, and two units at a cent less come to exactly 10,000,000.
 
-It isn't the smallest such line, though. `qty = 17` with the same price also
-fails, at 10,624,762. The runner shares a budget of 400 tries across all the
-bindings, and with two wide ranges the budget runs out before either is at its
-edge (#5226). Read "shrunk" as "smaller", not "smallest". When the exact
-boundary matters, a second property with one binding fixed, or a case at the
-value you suspect, will find it.
-
-The first version failed after six cases and wasn't shrunk at all, though
+The first version failed after five cases and wasn't shrunk at all, though
 the report labels its counterexample "shrunk". It is a whole line drawn at
 random. A record binding is drawn as a whole and kept as it was drawn: its
 first draw is the line of all-default fields, and it gets no upper boundary
-tuple, which is why the first failure took six cases.#footnote[The Bynk
+tuple, which is why the first failure took several cases.#footnote[The Bynk
 Book's testing reference, “`property` / `for all` — generative tests”.] So when you want a small
 counterexample, bind the fields, as the second version does, and build the
 record in the body. The claim is the same; only the report differs.
@@ -185,16 +178,16 @@ From the same file:
   lang: "bynk",
 )
 
-It passed. A `Quantity` is at most 1,000, so no draw gets past the `where`, the
-body never runs, and at #book-meta.bynk-version the runner reports a property
-that checked nothing as a pass (#5225). It gives up after a few thousand
-discarded draws, and says nothing about how many cases it actually ran.
+A `Quantity` is at most 1,000, so no draw gets past the `where`, and the body
+never runs. The runner gives up after 2,550 discarded draws and fails the
+property: it "ran no cases", and it says to widen the `where` or pin a
+witness in a `case`. A property that checks nothing is not a pass.
 
 Nobody writes this property on purpose. They write one whose filter was
-satisfiable when it was written, and then the refinement moves. Until #5225 is
-fixed, keep filters loose: a `where` should discard some draws, not most. And
-when a filter has to be strict, the honest alternative is often a narrower
-type. `for all q: Quantity where q > 500` is a property about large
+satisfiable when it was written, and then the refinement moves, and the run
+says so. Keep filters loose all the same: a `where` should discard some draws,
+not most, since every discarded draw is a case not run. And when a filter has
+to be strict, the honest alternative is often a narrower type. `for all q: Quantity where q > 500` is a property about large
 quantities, and a refined type for them would say so and generate only them.
 
 == What doesn’t belong in a property <ix-05-what-doesnt-belong>
@@ -202,13 +195,17 @@ quantities, and a refined type for them would say so and generate only them.
 Three kinds of claim look like properties and aren't.
 
 A claim the type already makes. `for all q: Quantity { expect q >= 1 }` passes
-every time, because the generator only draws quantities. The compiler flags the
-plainest cases as `bynk.property.restates_refinement`, but the check is
-narrow: at #book-meta.bynk-version it knows only `Positive` and
-`NonNegative`, and the one above, over a range, slips through it (#5261). The
-book's `chapter-05/restates-range` project holds that claim, and the build
-checks that it is still accepted. If the claim is a
-refinement, it is proved already.
+every time, because the generator only draws quantities. The compiler refuses
+it:
+
+#compiler-message[
+[bynk.property.restates_refinement] Error: property `every quantity is at
+least one` merely re-checks a refinement type `Quantity` already guarantees \
+Note: a property earns its keep by asserting behaviour over valid inputs, not
+by restating the type's refinement
+]
+
+If the claim is a refinement, it is proved already.
 
 A claim about one call's result. `total(l)` is `qty * cents` whenever it is
 `Ok` is a statement about each call, and it belongs on `total` as an `ensures`.

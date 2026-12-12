@@ -220,11 +220,9 @@ Note: use `by Expired` on a route guarded by a `Bearer` or `Oidc` actor; on a
 `Signature` route, `by Stale` sends a stale signature
 ]
 
-At #book-meta.bynk-version the first two cases also get an error for their
-`expect` line, which says that `Rejected` is a variant of a type the file
-doesn't consume and suggests consuming it. Ignore that one. `Rejected` there is
-`HttpOutcome`'s, which only a `system` case produces, and the fix is the tier
-(#5264).
+Each refusal is the only error its case gets: the `expect r is Rejected(…)`
+line after it is left alone, since `Rejected` is `HttpOutcome`'s, which only
+a `system` case produces, and the fix is the tier.
 
 == Events, queues and cron <ix-12-events-queues-and-cron>
 
@@ -260,8 +258,8 @@ handler left running, and a later call in the case sees what it wrote.
 == WebSockets <ix-12-websockets>
 
 The desk's staff watch returns arrive over a WebSocket, one connection per
-open tab. At #book-meta.bynk-version the desk's cases hand the `Desk` agent a
-`TestConnection` directly, and read what was sent to it.
+open tab. A case opens the socket with a `TestConnection`, as a given member
+of staff, and reads what was sent to it.
 
 #lead-in[
 A decision reaching the desk:
@@ -276,13 +274,13 @@ A decision reaching the desk:
   lang: "bynk",
 )
 
-Joining the agent is a workaround. A case should open the socket with
-`live.open(tc, "tab-1") by Staff("sam")`, through the route and the seam, at
-`unit` or at `system`. At #book-meta.bynk-version a case can open a socket
-only as a `Bearer` caller, at any tier, and the desk's staff are `Oidc` (#5189).
-So the cases join `Desk` directly, which tests what the desk sends but not who
-may open it. The fix is on Bynk's main branch, and each join becomes an `open`
-when the book's pin moves past it.
+`live.open(tc, "tab-1") by Staff("sam")` runs the socket's `on open` with
+`tc` as the connection, the tab from the route and `sam` as the caller, so
+the case tests who may open it as well as what the desk sends. `live.close(tc)`
+runs `on close`, as a tab going away would. In a `system` suite the same case
+makes a real upgrade through the desk's Worker, presenting the identity
+provider's token as a browser would, and `tc.sent()` holds the frames the
+server wrote; the desk's `system` suite has one such case.
 
 == What it costs <ix-12-what-it-costs>
 
@@ -300,5 +298,4 @@ table above turns it into a checklist a reviewer can read.
 Nothing here runs against the real Cloudflare. A `system` case runs the
 Workers in process, with the platform's doubles from chapter 9. Chapter 14
 shows how the same cases go to a deployment, where only the public routes are
-reachable, and why at #book-meta.bynk-version the shop can't take that step
-yet.
+reachable, and which of the shop's cases can make that step.

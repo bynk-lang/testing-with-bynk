@@ -1,11 +1,6 @@
 // The returns desk below `system`: the agent's rules, then each route with its
-// caller given.
-//
-// Bynk 0.915.0 cannot open the `live` socket as an `Oidc` actor in a case at
-// any tier (the generated test does not type-check), so the cases that watch
-// the desk join its agent directly. The fix is on Bynk's main branch
-// (bynk-lang/bynk#5196, part of #5189): from the next release,
-// `live.open(tc, "tab-1") by Staff("sam")` replaces each join.
+// caller given. Staff watch the desk through the `live` socket, opened as the
+// `Oidc` actor they are.
 
 suite shop.returns {
 	uses shop.values
@@ -78,7 +73,7 @@ suite shop.returns {
 
 	case "a returns form is recorded and announced" {
 		let tc = TestConnection[DeskFrame]()
-		let _ <- Desk(DESK).join("sam", "tab-1", tc.connection())
+		let _ <- live.open(tc, "tab-1") by Staff("sam")
 		let r <- web.POST("/returns", ReturnForm {
 			orderId: orderIdFrom("o5"),
 			sku: skuFrom("widget"),
@@ -162,7 +157,7 @@ suite shop.returns {
 
 	case "staff decide a return, and the desk hears it" {
 		let tc = TestConnection[DeskFrame]()
-		let _ <- Desk(DESK).join("sam", "tab-1", tc.connection())
+		let _ <- live.open(tc, "tab-1") by Staff("sam")
 		let _ <- Return(line("o10", "widget")).request("alice", "faulty")
 		let r <- desk.POST(
 			"/desk/returns/:orderId/:sku",
@@ -193,9 +188,9 @@ suite shop.returns {
 	case "staff who leave the desk hear nothing more" {
 		let sam = TestConnection[DeskFrame]()
 		let kim = TestConnection[DeskFrame]()
-		let _ <- Desk(DESK).join("sam", "tab-1", sam.connection())
-		let _ <- Desk(DESK).join("kim", "tab-1", kim.connection())
-		let _ <- Desk(DESK).leave("kim", "tab-1")
+		let _ <- live.open(sam, "tab-1") by Staff("sam")
+		let _ <- live.open(kim, "tab-1") by Staff("kim")
+		let _ <- live.close(kim)
 		let _ <- Desk(DESK).announce(Decided(orderIdFrom("o13"), skuFrom("widget"), true))
 		expect sam.sent().length() == 1
 		expect kim.sent() == []
@@ -204,9 +199,9 @@ suite shop.returns {
 	case "one member of staff in two tabs keeps the one left open" {
 		let first = TestConnection[DeskFrame]()
 		let second = TestConnection[DeskFrame]()
-		let _ <- Desk(DESK).join("sam", "tab-1", first.connection())
-		let _ <- Desk(DESK).join("sam", "tab-2", second.connection())
-		let _ <- Desk(DESK).leave("sam", "tab-1")
+		let _ <- live.open(first, "tab-1") by Staff("sam")
+		let _ <- live.open(second, "tab-2") by Staff("sam")
+		let _ <- live.close(first)
 		let _ <- Desk(DESK).announce(Decided(orderIdFrom("o14"), skuFrom("widget"), true))
 		expect first.sent() == []
 		expect second.sent().length() == 1

@@ -8,9 +8,9 @@ shop.inventory:
   ✓ reserving for the same order twice holds once
   ✗ a committed hold is sold: releasing it afterwards returns nothing
     expect after == 7
-  expected: after == 7
-  actual:   10 == 7
-  at tests/shop/inventory.bynk:57:9
+    expected: after == 7
+    actual:   10 == 7
+    at tests/shop/inventory.bynk:57:9
   ✓ a hold that is gone cannot be committed
   ✓ a release is idempotent
   ✓ releaseStale returns the holds made before the cutoff, and only those

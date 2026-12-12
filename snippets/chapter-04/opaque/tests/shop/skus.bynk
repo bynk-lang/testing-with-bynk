@@ -1,12 +1,14 @@
 suite shop.values
 
-// bynk-lang/bynk#5223: at 0.915.0 a bare `Val` of an opaque type ignores the
-// type's refinement and its `@example`.
-
 case "Val of a SkuCode takes the type's example" {
 	expect skuRef(skuFrom(Val[SkuCode])) == "WDG-0001"
 }
 
 case "Val of a Sku takes the type's example" {
 	expect skuRef(Val[Sku]) == "WDG-0001"
+}
+
+case "a pinned sku" {
+	let s = Val[Sku]("WDG-0002")
+	expect skuRef(s) == "WDG-0002"
 }

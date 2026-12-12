@@ -4,10 +4,7 @@ shop.values:
   ✓ doc example values.bynk:13
   ✓ doc example values.bynk:72
   ✓ Val of a SkuCode takes the type's example
-  ✗ Val of a Sku takes the type's example
-    expect skuRef(Val[Sku]) == "WDG-0001"
-  expected: skuRef(Val[Sku]) == "WDG-0001"
-  actual:   "mock" == "WDG-0001"
-  at tests/shop/skus.bynk:11:9
+  ✓ Val of a Sku takes the type's example
+  ✓ a pinned sku
 
-3 passed, 1 failed.
+5 passed, 0 failed.

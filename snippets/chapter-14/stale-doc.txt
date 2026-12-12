@@ -3,7 +3,7 @@ Running tests...
 shop.values:
   ✗ doc example values.bynk:13
     expect SkuCode.of("WDG-1") is Err(_)
-  at src/shop/values.bynk:16:8
+    at src/shop/values.bynk:16:8
   ✓ doc example values.bynk:72
   ✓ a sku with one digit is accepted
 
