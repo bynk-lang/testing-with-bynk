@@ -30,6 +30,7 @@ be fixed first.
       ),
       [5215], [Binding a literal and comparing it with a different one in an `expect` emits TypeScript that `tsc` refuses.], [1], [Fixed in 0.923.1],
       [5217], [A failed `&&`, `||` or `implies` reports no values.], [1], [Fixed in 0.923.1],
+      [5438], [A comparison or `?` failure prints a record as JSON, where an observation failure prints it as Bynk would.], [2], [Open],
       [5213], [`bynk.contract.restated_by_test` never fires for a `property`, for a clause written with `is`, or for a call made inside the `expect`.], [3, 6], [Fixed in 0.923.1],
       [5214], [The runner doesn't attack a contract on a function that takes a record, and the run doesn't say so.], [3, 6], [Fixed in 0.923.1],
       [5223], [A bare `Val` of an opaque type ignores the type's refinement and its `@example`.], [4, 5], [Fixed in 0.923.1],

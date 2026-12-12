@@ -244,7 +244,7 @@ A sum is printed as Bynk would write it, `Err(Insufficient)`.#footnote[
 quoted, as JSON, though the `Matches(…)` rule inside it is written as Bynk
 would. The printer isn't the same in every report at
 #book-meta.bynk-version, and chapter 8 shows another record printed the
-Bynk way. Read either form as the value it is.
+Bynk way (#5438). Read either form as the value it is.
 
 == What it costs <ix-02-what-it-costs>
 
