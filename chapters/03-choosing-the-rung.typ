@@ -149,11 +149,7 @@ Nobody wrote a test called `contract fakeCharge`, but the run has one:
 That last line is the runner's attack on all three `ensures`, with the
 `requires` keeping its generated charges positive. The orders suite has a
 `contract total` line too: `total` takes a record, and the runner draws
-whole `OrderLine`s to attack it.#footnote[
-  Before Bynk 0.923.1 the runner attacked only a function whose parameters
-  were all primitive or refined types, and skipped `total` without saying so
-  (#5214).
-] The shop's two properties over `total`, below, claim what no single call
+whole `OrderLine`s to attack it. The shop's two properties over `total`, below, claim what no single call
 can.
 
 == Every value, related: a property <ix-03-property>
@@ -319,11 +315,7 @@ or keep a `case` only for a specific witnessed value
 
 Delete it. If a reader should see the limit, keep a case for one specific
 value instead, as the payments suite does with "a charge over 1,000.00 is
-declined".#footnote[
-  Before Bynk 0.923.1 the check fired only on a case that bound a call with
-  `let` and restated an arithmetic clause, so this property compiled cleanly
-  (#5213).
-] The guide's chapter 6 meets the same rule one rung up, where
+declined". The guide's chapter 6 meets the same rule one rung up, where
 `bynk.history.restates_invariant` refuses a history property that only
 repeats an invariant.
 

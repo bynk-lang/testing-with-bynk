@@ -152,10 +152,7 @@ seconds is in time.
 
 The first case also claims the log line, after `within` has given up. That is
 an observation of a call the stub never finished, one provider down
-(`Gateway`, under `CardProcessor`), and it holds.#footnote[
-  Before Bynk 0.923.1 such an observation never finished, and the shop's case
-  left the log line unclaimed (#5206).
-]
+(`Gateway`, under `CardProcessor`), and it holds.
 
 #lead-in[
 `after` takes a `Duration` too. A stub that says thirty and means seconds:
@@ -216,11 +213,7 @@ database, and under test its statements run on real SQLite, so the shop's
 cases test its SQL along with its logic. Where a case needs the database to
 fail, it stubs the one operation: the ledger's failure cases stub
 `Sales.run(_, _) returns Err(Failed("disk I/O error"))`, beside the cases
-that let it succeed, in `tests/shop/ledger_events.bynk`.#footnote[
-  Before Bynk 0.923.1 such a stub, in a suite whose helpers named another
-  context's type, emitted TypeScript that didn't compile, so the shop kept
-  these cases in a file of their own (#5205).
-]
+that let it succeed, in `tests/shop/ledger_events.bynk`.
 
 #lead-in[
 And a double can be read back. The returns desk stores a customer's photo in

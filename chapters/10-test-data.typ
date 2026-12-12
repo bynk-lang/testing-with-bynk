@@ -133,10 +133,7 @@ touches it:
 
 The first seed is typed: `at 1` names the schema version, and the fields are
 checked against the record `bynk.schema.lock` keeps for version 1, so a
-misspelt or missing field is a compile error, not a surprise at load.#footnote[
-  Before Bynk 0.923.1 a seed took only a raw JSON record, unchecked until the
-  instance loaded it (#5157).
-] The second can't be typed, since no build has written version 99, so it
+misspelt or missing field is a compile error, not a surprise at load. The second can't be typed, since no build has written version 99, so it
 writes the raw JSON a future build might, `__v` marker and all.
 
 Either way the seed writes the record and stops. The instance's first call

@@ -131,11 +131,7 @@ boundary: 1,000 units at the largest price. Then the runner _shrank_ it,
 trying smaller values for each binding and keeping any that still failed, and
 reports `qty = 2, cents = 5000001`. That is a line that comes to 10,000,002
 cents, two over the limit, and it is the boundary itself: one unit can't
-fail, and two units at a cent less come to exactly 10,000,000.#footnote[
-  Before Bynk 0.923.1 the runner shared one budget of tries across all the
-  bindings, and with two wide ranges it ran out well short of the edge, so a
-  "shrunk" counterexample could be far from the smallest (#5226).
-]
+fail, and two units at a cent less come to exactly 10,000,000.
 
 The first version failed after five cases and wasn't shrunk at all, though
 the report labels its counterexample "shrunk". It is a whole line drawn at
@@ -185,10 +181,7 @@ From the same file:
 A `Quantity` is at most 1,000, so no draw gets past the `where`, and the body
 never runs. The runner gives up after 2,550 discarded draws and fails the
 property: it "ran no cases", and it says to widen the `where` or pin a
-witness in a `case`.#footnote[
-  Before Bynk 0.923.1 the runner reported a property that checked nothing as
-  a pass (#5225).
-] A property that checks nothing is not a pass.
+witness in a `case`. A property that checks nothing is not a pass.
 
 Nobody writes this property on purpose. They write one whose filter was
 satisfiable when it was written, and then the refinement moves, and the run
@@ -212,10 +205,7 @@ Note: a property earns its keep by asserting behaviour over valid inputs, not
 by restating the type's refinement
 ]
 
-If the claim is a refinement, it is proved already.#footnote[
-  Before Bynk 0.923.1 the check knew only `Positive` and `NonNegative`, and
-  a claim over a range, like this one, slipped through it (#5261).
-]
+If the claim is a refinement, it is proved already.
 
 A claim about one call's result. `total(l)` is `qty * cents` whenever it is
 `Ok` is a statement about each call, and it belongs on `total` as an `ensures`.

@@ -212,10 +212,7 @@ The runs can reach the bug. When the runner draws a call's argument, half the
 time it reuses a value of the same type drawn earlier in the run, so a
 `commit` or a `release` can name the order an earlier `reserve` held, as the
 fast-check test at the start of the chapter arranged with its pool of three
-ids.#footnote[
-  Before Bynk 0.923.1 each argument was drawn on its own, so a `commit` or
-  `release` almost never named a held order (#5262).
-] Reaching it still takes three calls in line: a `reserve` that succeeds, a
+ids. Reaching it still takes three calls in line: a `reserve` that succeeds, a
 `commit` of that order, and a `release` of it. Sixty runs of up to sixteen
 calls make that sequence possible, not common.
 

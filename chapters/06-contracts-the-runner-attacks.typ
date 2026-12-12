@@ -80,10 +80,7 @@ The case at the limit failed, and the case's own `expect` never ran. The call
 broke `declines_over_the_limit` (it declined a charge that wasn't over the
 limit), so the call faulted and the report names the clause, the arguments
 and the result, `Err(Declined)`. It says which side of the `implies` held,
-`result is Err(_)`, and which failed, `cents > 100000`.#footnote[
-  Before Bynk 0.923.1 the report printed a `Result` as `[object Object]`
-  (#5228).
-]
+`result is Err(_)`, and which failed, `cents > 100000`.
 
 The case of nothing failed for a different reason. A charge of 0 breaks
 `a_charge_is_positive`, and a broken `requires` blames the caller: the case is
@@ -105,11 +102,7 @@ It found the bug on its fourth case, at exactly 100,000. Nothing in the type
 says 100,000 is special; only the contract does, and the attack reads it.
 Besides drawing a plain `Int` across every power of ten, it tries each integer
 literal the clauses name, one below it and one above it, so a limit written in
-the contract is a value the attack always tries.#footnote[
-  Before Bynk 0.923.1 the attack read nothing from the contract, and a plain
-  `Int` was almost never drawn between 1,000 and 100,000, so this run passed
-  against the bug (#5227).
-]
+the contract is a value the attack always tries.
 
 #lead-in[
 A limit typed wrong by more is found the same way. Here the copy declines
@@ -139,10 +132,7 @@ an `Int` constant, is not one the attack knows to try.
 
 The runner attacks a function whenever it can draw every parameter, records,
 sums, lists and `Option`s included. The shop's `total` takes an `OrderLine`,
-and its run has a `contract total` line: the attack draws whole lines.#footnote[
-  Before Bynk 0.923.1 the runner attacked only functions whose parameters were
-  all plain or refined types, and skipped `total` without saying so (#5214).
-]
+and its run has a `contract total` line: the attack draws whole lines.
 
 The rule to take away is to look for the line. A contracted function with no
 `contract` line in the run is checked only where the tests call it.

@@ -257,11 +257,7 @@ Three cases that claim it, run against the shop's `shop.values`:
 )
 
 The same reaches any record that holds a `Sku`: `Val[OrderLine]` is a line
-for `WDG-0001`, a value the shop's own boundary would accept.#footnote[
-  Before Bynk 0.923.1, `Val` of an opaque type ignored the refinement and the
-  example and built the placeholder `"mock"`, a value no request could carry,
-  and a pin on an opaque type was `bynk.val.pin_unsupported` (#5223).
-] The shop's `OrderId` is opaque too, with no example, so the `Val[OrderId]`
+for `WDG-0001`, a value the shop's own boundary would accept. The shop's `OrderId` is opaque too, with no example, so the `Val[OrderId]`
 in its state-machine cases is `"x"`, the shortest non-empty string, which is
 all those cases need.
 

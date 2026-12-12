@@ -168,22 +168,14 @@ is wrong too, but it never ran, so the report says nothing about it. Put the
 claim most likely to explain a failure first.
 
 The second claim is two comparisons joined by `&&`, and the report says which
-half failed, `holding == 2`, and gives that half's values.#footnote[
-  Before Bynk 0.923.1 a failed `&&`, `||` or `implies` reported only the
-  claim and the line (#5217).
-] The third failure says much less:
+half failed, `holding == 2`, and gives that half's values. The third failure says much less:
 `expect accounted(left, holding, 9)` reports no values, because the runner
 can't see inside the function.
 
 So write one claim per `expect`. `expect holding == 2` and
 `expect left + holding == 10`, on two lines, each report their own values,
 whichever fails. The rule costs nothing, and it is how the shop's suites are
-written.#footnote[
-  Bynk 0.923.1 also fixed a trap for anyone who breaks a case on purpose to
-  see a report: binding a literal, `let expected = 7`, and comparing it with a
-  different one, `expect expected == 3`, failed the build with
-  `bynk.codegen.tsc_failed` rather than the case (#5215).
-]
+written.
 
 == `expect` belongs to a case <ix-01-expect-belongs-to-a-case>
 

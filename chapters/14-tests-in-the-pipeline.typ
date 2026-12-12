@@ -114,14 +114,7 @@ the routes without being edited. `--smoke --print` prints the suites instead
 of running them, as a start for a real suite.
 
 On the shop the smoke writes eighteen cases for eight routes, and they pass.
-The shop's CI runs it as a gate.#footnote[
-  Before Bynk 0.923.1 the suite the smoke wrote for the ledger didn't check,
-  and it wrote none for the orders context (#5204), so the shop's CI ran the
-  step with `continue-on-error` and a comment naming the issue, to be found
-  and taken off by whoever moved the pin. Before Bynk 0.940.0 it also passed
-  the wrong type of headers to the returns desk's streamed photo route
-  (#5272).
-] On the returns desk, at #book-meta.bynk-version, two of its cases fail
+The shop's CI runs it as a gate. On the returns desk, at #book-meta.bynk-version, two of its cases fail
 with a `TypeError` on the `@multipart` photo route: the `File` that `Val`
 fabricates for the form has no bytes to send (#5437). A failing smoke case
 is either a bug in the route or one in the smoke, and this one is the
@@ -185,14 +178,7 @@ pass, and `--skip-unsupported` names the six it skipped. The returns desk's
 seven customer cases pass too, its `303`s included, and its three staff
 cases are refused before anything runs: they sign in through `Oidc`, and a
 run against a target can't mint a token the identity provider would
-sign.#footnote[
-  Before Bynk 0.940.0 the shop's `system` suites didn't type-check against
-  `dev`, because a helper the remote run added had the same name as one the
-  in-process run already had (#5270); the remote driver followed a `303` and
-  reported the page at the other end (#5267); and an `Oidc` case failed at
-  run time with a message about an in-process Worker rather than being
-  refused as unsupported (#5271).
-] So the remote run tests less than the in-process one, as it should: it is
+sign. So the remote run tests less than the in-process one, as it should: it is
 the check that the real runtime agrees, not a second copy of the suite.
 
 == When a case needs a debugger <ix-14-when-a-case-needs-a-debugger>

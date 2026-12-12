@@ -113,10 +113,7 @@ file):
 Each failure names the claim and the line, and a failed observation says what
 was recorded instead, as vitest's `toHaveBeenCalledWith` prints every call it
 received. `Pay.authorise` was called once, for 2,500 where the order came to
-7,500; `Stock.release` wasn't called at all.#footnote[
-  Before Bynk 0.923.1 a failed observation reported only its clause and line
-  (#5255).
-] The fourth failure says less. Its claim is a call to `any`, with a function
+7,500; `Stock.release` wasn't called at all. The fourth failure says less. Its claim is a call to `any`, with a function
 the runner can't see inside, so, like chapter 1's helper, it reports no
 values.
 

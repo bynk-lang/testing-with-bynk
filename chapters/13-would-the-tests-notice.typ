@@ -87,18 +87,11 @@ The whole table, after:
   lang: "text",
 )
 
-The table lists the project's own files and nothing else.#footnote[
-  Before Bynk 0.940.0 it also listed Bynk's own `bynk.bynk`,
-  `cloudflare.bynk` and `types.bynk` and counted them in the total (#5268).
-] It counts what every tier ran, `system` included. Line 20 of `orders.bynk`,
+The table lists the project's own files and nothing else. It counts what every tier ran, `system` included. Line 20 of `orders.bynk`,
 the `Admin` actor's predicate that the token carries an `admin` claim, is
 covered: a `unit` case writes `by Admin("root")` and is given an admin, so
 only a `system` case, with a real token, runs the predicate, and the shop's
-`system` cases do.#footnote[
-  Before Bynk 0.940.0 `--coverage` didn't count what ran inside the
-  in-process Workers of a `system` case, so a route tested only at `system`
-  read as never run (#5281).
-]
+`system` cases do.
 
 What is left in `orders.bynk` is worth reading too, because not every
 uncovered line is a missing case. Lines 199 and 202 turn a pending and a
@@ -184,10 +177,7 @@ The case names the precondition the call breaks, as `violates` names an
 agent's rule. The name is qualified, `fakeCharge.a_charge_is_positive`,
 because the case calls the `Processor` capability and the precondition
 belongs to the function behind it; a bare name is looked up only on the
-function the case calls directly.#footnote[
-  Before Bynk 0.940.0 `violates` took only an agent's rules, and the case
-  could claim only that the call faulted (#5274).
-] With `>=` the charge is approved, nothing is refused, and the case fails.
+function the case calls directly. With `>=` the charge is approved, nothing is refused, and the case fails.
 
 Whether the case is worth keeping is a judgement, and the mutant only asked
 the question. No caller sends 0 today. Chapter 3 deleted a property that
@@ -206,10 +196,7 @@ Nothing survives, and one kind of mutant was never made. Weakening an
 in the consequent of `declines_over_the_limit` would, makes a promise that
 the unchanged body still keeps, since a weaker promise is kept wherever the
 stronger one was. No case could kill such a mutant, so `--mutate` doesn't
-make one.#footnote[
-  Before Bynk 0.940.0 it did, and the shop's report carried four such
-  survivors, explained in `bynk.toml` (#5269).
-]
+make one.
 
 An equivalent survivor can still turn up elsewhere, as a change to the body
 that no input can tell from the original. `[test.mutate]` in `bynk.toml` can

@@ -222,11 +222,7 @@ Note: use `by Expired` on a route guarded by a `Bearer` or `Oidc` actor; on a
 
 Each refusal is the only error its case gets: the `expect r is Rejected(…)`
 line after it is left alone, since `Rejected` is `HttpOutcome`'s, which only
-a `system` case produces, and the fix is the tier.#footnote[
-  Before Bynk 0.940.0 the `expect` line also got an error suggesting that the
-  file consume the type `Rejected` belongs to, which was the wrong fix
-  (#5264).
-]
+a `system` case produces, and the fix is the tier.
 
 == Events, queues and cron <ix-12-events-queues-and-cron>
 
@@ -284,11 +280,7 @@ the case tests who may open it as well as what the desk sends. `live.close(tc)`
 runs `on close`, as a tab going away would. In a `system` suite the same case
 makes a real upgrade through the desk's Worker, presenting the identity
 provider's token as a browser would, and `tc.sent()` holds the frames the
-server wrote; the desk's `system` suite has one such case.#footnote[
-  Before Bynk 0.923.1 a case could open a socket only as a `Bearer` caller,
-  and the desk's staff are `Oidc`, so the desk's cases joined the `Desk` agent
-  directly (#5189).
-]
+server wrote; the desk's `system` suite has one such case.
 
 == What it costs <ix-12-what-it-costs>
 
