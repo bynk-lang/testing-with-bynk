@@ -78,7 +78,7 @@ ratchets in `snippets/FORMAT-BASELINE` and `snippets/EMIT-BASELINE` that can
 only shrink. Chapters that print a diff between two projects generate it with
 `./scripts/make-book-diffs.sh`.
 
-The book pins **Bynk 0.940.0** <!-- bynk-pin --> ([`BYNK_VERSION`](BYNK_VERSION), and
+The book pins **Bynk 1.0.0** <!-- bynk-pin --> ([`BYNK_VERSION`](BYNK_VERSION), and
 `bynk-version` in `metadata.typ`; CI fails if they differ), the release it is
 drafted against. It is meant to be enrolled in the org
 [canary](https://github.com/bynk-lang/.github/blob/main/canary/README.md)

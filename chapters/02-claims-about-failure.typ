@@ -237,11 +237,9 @@ the error it met, here the refinement `Sku` checks, with the pattern and the
 text that failed it. A failed `violates` says what happened instead. Each
 report says enough to start on the bug without running the case again.
 
-A sum is printed as Bynk would write it, `Err(Insufficient)`. A record is not, yet: the error the `?` met prints with its field names
-quoted, as JSON, though the `Matches(…)` rule inside it is written as Bynk
-would. The printer isn't the same in every report at
-#book-meta.bynk-version, and chapter 8 shows another record printed the
-Bynk way (#5438). Read either form as the value it is.
+Values are printed as Bynk would write them: the sum as `Err(Insufficient)`,
+and the record the `?` met with its fields named, down to the `Matches(…)`
+rule inside it.
 
 == What it costs <ix-02-what-it-costs>
 

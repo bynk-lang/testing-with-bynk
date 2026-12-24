@@ -39,11 +39,8 @@ entry points through the Worker's router and auth seam, including the
 `live` socket's upgrade, the failure principals for the cookie and the identity provider, a cross-site
 form, and the refusals at the form, multipart and streamed boundaries.
 
-## Known limits at Bynk 0.940.0
+## Known limits at Bynk 1.0.0
 
-- `bynk test --smoke` fails its two cases for `POST /returns/photo`: the
-  `File` that `Val` fabricates for the multipart form has no bytes
-  (bynk-lang/bynk#5437).
 - Against a target (`--against`), the three staff cases are refused as
   unsupported, since a run can't mint an identity provider's token; pass
   `--skip-unsupported`.

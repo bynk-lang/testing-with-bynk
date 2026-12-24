@@ -114,11 +114,8 @@ the routes without being edited. `--smoke --print` prints the suites instead
 of running them, as a start for a real suite.
 
 On the shop the smoke writes eighteen cases for eight routes, and they pass.
-The shop's CI runs it as a gate. On the returns desk, at #book-meta.bynk-version, two of its cases fail
-with a `TypeError` on the `@multipart` photo route: the `File` that `Val`
-fabricates for the form has no bytes to send (#5437). A failing smoke case
-is either a bug in the route or one in the smoke, and this one is the
-smoke's.
+The shop's CI runs it as a gate. It passes on the returns desk too, where the
+`@multipart` photo route gets a form with a `File` that `Val` fabricates.
 
 == Against a running system <ix-14-against-a-running-system>
 

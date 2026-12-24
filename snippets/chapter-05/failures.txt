@@ -3,7 +3,7 @@ Running tests...
 shop.orders:
   ✗ every line has a total
     property failed after 5 cases (seed 0x5eed)
-    shrunk counterexample:  l = {"sku":"WTV-4798","qty":87,"cents":8881364}
+    shrunk counterexample:  l = { sku: "WTV-4798", qty: 87, cents: 8881364 }
     expect total(l) is Ok(_)
     reproduce: bynk test tests/shop/lines.bynk --seed 0x5eed
   ✗ every line has a total, field by field

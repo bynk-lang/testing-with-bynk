@@ -24,7 +24,7 @@ shop.inventory:
 InvariantViolation Inventory.available_non_negative { agent: 'Inventory', invariant: 'available_non_negative' }
   ✓ a record with negative stock cannot be committed onwards
   ✓ only a reservation takes stock out of what is available
-    passed after 60 runs; no generated `Commit` step changed the agent's state
+    passed after 60 runs; no generated `Commit` step changed the agent's state (seed 0x5eed)
   ✓ only a restock, a delivery or a release puts stock back
   ✓ committing a hold sells it without touching what is available
   ✗ stock is never made from nothing
