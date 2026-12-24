@@ -7,7 +7,7 @@ shop.inventory:
     at tests/shop/stock.bynk:9:9
   ✗ a sku typed by hand has no stock until it is restocked
     Sku.of("WDG-42")?
-    the operand was Err: {"field":"Sku","message":"must match /[A-Z]{3}-[0-9]{4}/","rule":Matches(pattern: "[A-Z]{3}-[0-9]{4}"),"value":"WDG-42"}
+    the operand was Err: { field: "Sku", message: "must match /[A-Z]{3}-[0-9]{4}/", rule: Matches(pattern: "[A-Z]{3}-[0-9]{4}"), value: "WDG-42" }
     at tests/shop/stock.bynk:13:12
   ✗ a record with negative stock cannot be committed onwards
     expect Inventory(skuFrom("TST-0015")).restock(1) violates available_non_negative

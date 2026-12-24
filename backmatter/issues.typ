@@ -1,43 +1,19 @@
 #import "../metadata.typ": book-meta
 
-// The first table lists every bynk-lang/bynk issue the chapters cite: the
-// ones still open at the pinned release. The second, after the
-// `found-while-drafting` mark, lists issues writing the book found that are
-// now fixed; the chapters describe the fixed behaviour and cite none of them.
-// scripts/check-book-issues.sh keeps both in step with the chapters; check
+// The table lists issues writing the book found that are now fixed; the
+// chapters describe the fixed behaviour and cite none of them. When a chapter
+// cites an issue still open at the pinned release, list it in a table of its
+// own before the `found-while-drafting` mark.
+// scripts/check-book-issues.sh keeps this in step with the chapters; check
 // each state with `gh api repos/bynk-lang/bynk/issues/N`.
 
 = Appendix: Issues <issues-cited>
 
-Where Bynk doesn't yet do what a chapter needs, the chapter says so where it
-matters, with the issue in `bynk-lang/bynk` that tracks it. These are open at
-#book-meta.bynk-version, checked on 12 December 2026:
-
-#figure(
-  block(width: 100%)[
-    #set text(size: 8.7pt, hyphenate: false)
-    #set par(justify: false, leading: 0.6em, first-line-indent: 0pt)
-    #table(
-      columns: (0.5fr, 2.6fr, 0.6fr, 0.5fr),
-      inset: (x: 0.55em, y: 0.52em),
-      stroke: (x, y) => if y == 0 { (bottom: 0.8pt + rgb("#4b44d6")) } else { none },
-      table.header(
-        text(weight: "semibold")[Issue],
-        text(weight: "semibold")[What it tracks],
-        text(weight: "semibold")[Chapters],
-        text(weight: "semibold")[State],
-      ),
-      [5438], [A comparison or `?` failure prints a record as JSON, where an observation failure prints it as Bynk would.], [2], [Open],
-      [5437], [`Val` of a record with a `File` field leaves the file's bytes undefined, so `--smoke` faults on a `@multipart` route.], [14], [Open],
-    )
-  ],
-  caption: [Issues the chapters cite, open at the pinned release.],
-)
-
-The book was drafted before Bynk 1.0 partly to find places like these, and
-writing it found many more. Each was fixed in Bynk 0.923.1 or 0.940.0, so the
-chapters describe what Bynk now does and cite none of them. They are listed
-here as a record, with the chapter each would have changed:
+The book was drafted before Bynk 1.0 partly to find places where Bynk didn't
+yet do what a chapter needs, and writing it found many. Each was fixed by
+Bynk #book-meta.bynk-version, so the chapters describe what Bynk now does and
+cite none of them. They are listed here as a record, with the chapter each
+would have changed:
 
 // found-while-drafting
 #figure(
@@ -82,6 +58,8 @@ here as a record, with the chapter each would have changed:
       [5272], [`--smoke` passes `RequestHeaders` to a streamed upload route, which takes `UploadHeaders`.], [14], [0.940.0],
       [5274], [A case can't claim by name that a function refused its `requires`: `violates` takes only an agent's rules.], [13], [0.940.0],
       [5281], [`--coverage` doesn't count lines that run inside a `system` case's in-process Workers.], [13], [0.940.0],
+      [5438], [A comparison or `?` failure prints a record as JSON, where an observation failure prints it as Bynk would.], [2], [1.0.0],
+      [5437], [`Val` of a record with a `File` field leaves the file's bytes undefined, so `--smoke` faults on a `@multipart` route.], [14], [1.0.0],
     )
   ],
   caption: [Issues found while writing the book, and fixed before it was finished.],
