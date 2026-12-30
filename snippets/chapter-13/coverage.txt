@@ -2,8 +2,8 @@ Coverage
   src/shop/gateway.bynk    ▓▓▓▓▓▓▓▓  100%   (2/2 lines)
   src/shop/inventory.bynk  ▓▓▓▓▓▓▓·   98%   (80/82 lines)  uncovered: 175-176
   src/shop/ledger.bynk     ▓▓▓▓▓▓▓·   90%   (38/42 lines)  uncovered: 164-166, 185
-  src/shop/orders.bynk     ▓▓▓▓▓▓▓·   98%   (86/88 lines)  uncovered: 191, 194
-  src/shop/payments.bynk   ▓▓▓▓▓▓▓·   97%   (70/72 lines)  uncovered: 145, 161
+  src/shop/orders.bynk     ▓▓▓▓▓▓▓·   98%   (86/88 lines)  uncovered: 195, 198
+  src/shop/payments.bynk   ▓▓▓▓▓▓▓·   97%   (70/72 lines)  uncovered: 147, 163
   src/shop/values.bynk     ▓▓▓▓▓▓▓·   93%   (14/15 lines)  uncovered: 6
   ───────────────────────────────────────────────
   total                    ▓▓▓▓▓▓▓·   96%   (290/301 lines)

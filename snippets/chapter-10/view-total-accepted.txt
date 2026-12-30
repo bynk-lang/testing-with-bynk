@@ -20,6 +20,7 @@ shop.orders:
   ✓ each order is charged its own total
   ✓ an order id already used is refused, and nothing is reserved again
   ✓ the customer who placed an order sees it, and can cancel it once
+  ✓ someone else's order is a 404, as is one that doesn't exist
   ✓ someone else's order can't be cancelled, and its stock stays sold
   ✓ an admin restocks a sku
   ✓ a visitor sees only whether a product is in stock
@@ -33,4 +34,4 @@ shop.values:
   ✓ doc example values.bynk:13
   ✓ doc example values.bynk:72
 
-29 passed, 0 failed.
+30 passed, 0 failed.

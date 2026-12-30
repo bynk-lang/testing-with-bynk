@@ -43,7 +43,7 @@ read:
 )
 
 Eighty per cent is a number, and the number isn't the point. The list
-is. Lines 269 to 279 are the body of `POST /orders/:id/cancel`, the route a
+is. Lines 273 to 283 are the body of `POST /orders/:id/cancel`, the route a
 customer uses to cancel an order. No case in any suite had called it. Chapter 6
 of the guide gave the order its cancel, chapter 11 of this book made
 cancelling a transition, and the transitions have been checked on every commit
@@ -51,19 +51,19 @@ since. Yet no suite ever sent the request that cancels an order and gives
 its stock back. The end-to-end script in the shop's repository does, so the route
 worked. But nothing in `bynk test` would have noticed if it stopped.
 
-The other gaps are the same kind. Lines 259 to 261 are `GET /orders/:id`
+The other gaps are the same kind. Lines 263 to 265 are `GET /orders/:id`
 answered for the order's owner; the only cases that called it were the
-refusals in chapter 12, which never reach the handler. Lines 282 to 284 are
+refusals in chapter 12, which never reach the handler. Lines 286 to 288 are
 the admin's restock route. Lines 12 and 20 are the two actors, which only a `system` case
 runs, and that copy of the shop has no `system` suite.
 
-One gap isn't in the list. Line 224 opens the order, and its `else` answers
+One gap isn't in the list. Line 228 opens the order, and its `else` answers
 `409` for an order id that is already in use. No case had sent the same id
 twice, but every case that places an order runs the line, so it counts as
 covered. Coverage counts lines, and a `let … else` puts two outcomes on one.
 
 #lead-in[
-Four cases now drive the routes and that `else`:
+Five cases now drive the routes and that `else`:
 ]
 
 #code-listing(
@@ -98,7 +98,7 @@ only a `system` case, with a real token, runs the predicate, and the shop's
 `system` cases do.
 
 What is left in `orders.bynk` is worth reading too, because not every
-uncovered line is a missing case. Lines 191 and 194 turn a pending and a
+uncovered line is a missing case. Lines 195 and 198 turn a pending and a
 rejected status into text for a view. Each could have a case. The question to ask of each line is
 whether a bug there would matter, and whether any case would show it. A
 percentage can't answer that.
@@ -107,8 +107,9 @@ percentage can't answer that.
 
 A line that ran is not a line that was checked. The payment fake's `if` ran in
 every case that charged through the fake, and so would `if cents >= 100000`. Coverage would give
-both the same row. Line 261 ran too, for an order its owner may see, and the
-`?` on it that answers `404` for anyone else has never been taken there. Whether a case fails when the line is wrong is a different
+both the same row. Line 265 is the same. The case where the customer sees the order
+runs it, and the report didn't change when the shop gained the case that takes
+its `?` to a `404`. Whether a case fails when the line is wrong is a different
 question, and coverage is silent on it.
 
 == Would a change be noticed: `--mutate` <ix-13-would-a-change-be-noticed>

@@ -1,6 +1,6 @@
 --- a/src/shop/orders.bynk
 +++ b/src/shop/orders.bynk
-@@ -171,6 +171,7 @@
+@@ -175,6 +175,7 @@
  	sku: Sku,
  	qty: Quantity,
  	cents: Cents,
@@ -8,7 +8,7 @@
  }
  
  type StockRequest = {
-@@ -205,7 +206,7 @@
+@@ -209,7 +210,7 @@
  		None
  	}
  	if owner == who {
@@ -17,7 +17,7 @@
  	} else {
  		None
  	}
-@@ -253,7 +254,7 @@
+@@ -257,7 +258,7 @@
  			customer: c.identity,
  		})
  		do Logger.info("placed order for \(t) cents").detach()
