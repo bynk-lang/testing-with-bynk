@@ -96,7 +96,7 @@ not by restating a per-state invariant
 The check compares the two as they are written, and it only knows the simple
 shapes. The last two transitions use an alternative and a pattern with a
 payload, so at #book-meta.bynk-version a property that repeats either is
-accepted (#5745), and is just as redundant.
+accepted (bynk-lang/bynk \#5745), and is just as redundant.
 
 That gives the rule for choosing. A claim that needs only `old` and `new`
 belongs on the agent, as a `transition`. A claim that needs to know which

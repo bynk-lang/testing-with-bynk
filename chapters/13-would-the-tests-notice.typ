@@ -226,7 +226,7 @@ and run, and it counts for nothing either way. The shop's report has three. One
 turns `which is Some(s) && s.matches("fake")` into an `||`, where `s` has no
 value to name. The other two make an `if` always `true`, and the TypeScript
 left behind doesn't type-check. No suite could kill any of them, so they are
-the tool's to fix and not the shop's (#5746).
+the tool's to fix and not the shop's (bynk-lang/bynk \#5746).
 
 == In the pipeline <ix-13-in-the-pipeline>
 
