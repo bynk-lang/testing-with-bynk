@@ -54,8 +54,9 @@ worked. But nothing in `bynk test` would have noticed if it stopped.
 The other gaps are the same kind. Lines 263 to 265 are `GET /orders/:id`
 answered for the order's owner; the only cases that called it were the
 refusals in chapter 12, which never reach the handler. Lines 286 to 288 are
-the admin's restock route. Lines 12 and 20 are the two actors, which only a `system` case
-runs, and that copy of the shop has no `system` suite.
+the admin's restock route. Line 12 is the check on a customer's identity and
+line 20 the admin's. Only a `system` case runs those, and that copy of the shop
+has no `system` suite.
 
 One gap isn't in the list. Line 228 opens the order, and its `else` answers
 `409` for an order id that is already in use. No case had sent the same id
@@ -224,7 +225,8 @@ declaration by declaration. An "invalid" mutant is one that couldn't be built
 and run, and it counts for nothing either way. The shop's report has three. One
 turns `which is Some(s) && s.matches("fake")` into an `||`, where `s` has no
 value to name. The other two make an `if` always `true`, and the TypeScript
-left behind doesn't type-check.
+left behind doesn't type-check. No suite could kill any of them, so they are
+the tool's to fix and not the shop's (#5746).
 
 == In the pipeline <ix-13-in-the-pipeline>
 

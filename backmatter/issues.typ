@@ -1,19 +1,47 @@
 #import "../metadata.typ": book-meta
 
-// The table lists issues writing the book found that are now fixed; the
-// chapters describe the fixed behaviour and cite none of them. When a chapter
-// cites an issue still open at the pinned release, list it in a table of its
-// own before the `found-while-drafting` mark.
-// scripts/check-book-issues.sh keeps this in step with the chapters; check
+// The first table lists every bynk-lang/bynk issue the chapters cite: the
+// ones still open at the pinned release. The second, after the
+// `found-while-drafting` mark, lists issues writing the book found that are
+// now fixed; the chapters describe the fixed behaviour and cite none of them.
+// scripts/check-book-issues.sh keeps both in step with the chapters; check
 // each state with `gh api repos/bynk-lang/bynk/issues/N`.
 
 = Appendix: Issues <issues-cited>
 
+Where Bynk doesn't yet do what a chapter describes, the chapter says so where
+it matters, with the issue in `bynk-lang/bynk` that tracks it. These are open
+at #book-meta.bynk-version, checked on 30 December 2026:
+
+#figure(
+  block(width: 100%)[
+    #set text(size: 8.7pt, hyphenate: false)
+    #set par(justify: false, leading: 0.6em, first-line-indent: 0pt)
+    #table(
+      columns: (0.5fr, 2.6fr, 0.6fr, 0.5fr),
+      inset: (x: 0.55em, y: 0.52em),
+      stroke: (x, y) => if y == 0 { (bottom: 0.8pt + rgb("#4b44d6")) } else { none },
+      table.header(
+        text(weight: "semibold")[Issue],
+        text(weight: "semibold")[What it tracks],
+        text(weight: "semibold")[Chapters],
+        text(weight: "semibold")[State],
+      ),
+      [5745], [`bynk.history.restates_invariant` misses a property that restates a transition written with an alternative or a payload pattern.], [11], [Open],
+      [5746], [`--mutate` makes mutants that can never be built, and reports them as invalid.], [13], [Open],
+    )
+  ],
+  caption: [Issues the chapters cite, open at the pinned release.],
+)
+
 The book was drafted before Bynk 1.0 partly to find places where Bynk didn't
-yet do what a chapter needs, and writing it found many. Each was fixed by
-Bynk #book-meta.bynk-version, so the chapters describe what Bynk now does and
-cite none of them. They are listed here as a record, with the chapter each
-would have changed:
+yet do what a chapter needs, and writing it found many. The ones below
+were each fixed by Bynk #book-meta.bynk-version, so the chapters describe what
+Bynk now does and cite none of them. They are listed here as a record, with the
+chapter each would have changed:
+
+// Longer than a page, so it has to break.
+#show figure: set block(breakable: true)
 
 // found-while-drafting
 #figure(
