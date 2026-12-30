@@ -1,10 +1,10 @@
 --- a/src/shop/inventory.bynk
 +++ b/src/shop/inventory.bynk
-@@ -134,7 +134,6 @@
- 			qty: e.value.qty,
- 		}).collect()
+@@ -111,7 +111,6 @@
+ 	on call releaseStale(cutoff: Instant) -> Effect[Int] {
+ 		let stale <- holds.values.filter((h) => h.at < cutoff).collect()
  		let units = stale.fold(0, (n, h) => n + h.qty)
--		let _ <- stale.foldEff((), (done, h) => holds.remove(orderRef(h.order)))
- 		let _ <- available.update((v) => v + units)
+-		do stale.forEach((h) => holds.remove(orderRef(h.order)))
+ 		do available.update((v) => v + units)
  		units
  	}

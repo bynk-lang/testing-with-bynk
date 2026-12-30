@@ -49,8 +49,8 @@ chapter-10/view-total.txt	test-fail	chapter-10/view-total
 chapter-10/view-total-accepted.txt	test	chapter-10/view-total-accepted
 chapter-11/keeps-hold.txt	test-fail	chapter-11/keeps-hold
 chapter-11/stale-twice.txt	test-fail	chapter-11/stale-twice
-chapter-13/uncovered.txt	run	chapter-13/uncovered	  src/shop/orders.bynk     ▓▓▓▓▓▓··   77%   (86/112 lines)  uncovered: 12, 20, 199, 201-202, 240, 304-308, 312, 317-326, 332, 346-348	  src/shop/orders.bynk     ▓▓▓▓▓▓··   77%   (86/112 lines)  uncovered: 12, 20, 199, 201-202, 240, 304-308, 312, 317-326, 332, 346-348	--coverage
-chapter-13/coverage.txt	run	shop	Coverage	  total                    ▓▓▓▓▓▓▓·   93%   (472/509 lines)	--coverage
+chapter-13/uncovered.txt	run	chapter-13/uncovered	  src/shop/orders.bynk     ▓▓▓▓▓▓··   80%   (70/88 lines)  uncovered: 12, 20, 195, 197-198, 263-265, 268, 273-277, 283, 286-288	  src/shop/orders.bynk     ▓▓▓▓▓▓··   80%   (70/88 lines)  uncovered: 12, 20, 195, 197-198, 263-265, 268, 273-277, 283, 286-288	--coverage
+chapter-13/coverage.txt	run	shop	Coverage	  total                    ▓▓▓▓▓▓▓·   96%   (290/301 lines)	--coverage
 chapter-13/fake-charge.txt	run	shop			--mutate --only shop.payments.fakeCharge
 chapter-14/doc-examples.json	run	shop			--format json --suite shop.values
 chapter-14/stale-doc.txt	test-fail	chapter-14/stale-doc

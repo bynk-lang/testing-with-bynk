@@ -42,8 +42,8 @@ read:
   lang: "text",
 )
 
-Seventy-seven per cent is a number, and the number isn't the point. The list
-is. Lines 317 to 326 are the body of `POST /orders/:id/cancel`, the route a
+Eighty per cent is a number, and the number isn't the point. The list
+is. Lines 273 to 283 are the body of `POST /orders/:id/cancel`, the route a
 customer uses to cancel an order. No case in any suite had called it. Chapter 6
 of the guide gave the order its cancel, chapter 11 of this book made
 cancelling a transition, and the transitions have been checked on every commit
@@ -51,15 +51,19 @@ since. Yet no suite ever sent the request that cancels an order and gives
 its stock back. The end-to-end script in the shop's repository does, so the route
 worked. But nothing in `bynk test` would have noticed if it stopped.
 
-The other gaps are the same kind. Lines 304 to 308 are `GET /orders/:id`
+The other gaps are the same kind. Lines 263 to 265 are `GET /orders/:id`
 answered for the order's owner; the only cases that called it were the
-refusals in chapter 12, which never reach the handler. Line 240 is the `409`
-for an order id that is already in use. Lines 346 to 348 are the admin's
-restock route. Lines 12 and 20 are the two actors, which only a `system` case
+refusals in chapter 12, which never reach the handler. Lines 286 to 288 are
+the admin's restock route. Lines 12 and 20 are the two actors, which only a `system` case
 runs, and that copy of the shop has no `system` suite.
 
+One gap isn't in the list. Line 228 opens the order, and its `else` answers
+`409` for an order id that is already in use. No case had sent the same id
+twice, but every case that places an order runs the line, so it counts as
+covered. Coverage counts lines, and a `let … else` puts two outcomes on one.
+
 #lead-in[
-Four cases now drive them:
+Five cases now drive the routes and that `else`:
 ]
 
 #code-listing(
@@ -75,7 +79,7 @@ Four cases now drive them:
 They test what a customer would notice: cancelling twice is a `409`, and the
 second attempt gives nothing back; someone else's order is a `404`, and its
 stock stays sold. Each case states a claim, and coverage only pointed at the
-lines it should be about.
+code it should be about.
 
 #lead-in[
 The whole table, after:
@@ -94,9 +98,8 @@ only a `system` case, with a real token, runs the predicate, and the shop's
 `system` cases do.
 
 What is left in `orders.bynk` is worth reading too, because not every
-uncovered line is a missing case. Lines 199 and 202 turn a pending and a
-rejected status into text for a view, and line 307 is the `404` for an order
-nobody may see. Each could have a case. The question to ask of each line is
+uncovered line is a missing case. Lines 195 and 198 turn a pending and a
+rejected status into text for a view. Each could have a case. The question to ask of each line is
 whether a bug there would matter, and whether any case would show it. A
 percentage can't answer that.
 
@@ -104,7 +107,9 @@ percentage can't answer that.
 
 A line that ran is not a line that was checked. The payment fake's `if` ran in
 every case that charged through the fake, and so would `if cents >= 100000`. Coverage would give
-both the same row. Whether a case fails when the line is wrong is a different
+both the same row. Line 265 is the same. The case where the customer sees the order
+runs it, and the report didn't change when the shop gained the case that takes
+its `?` to a `404`. Whether a case fails when the line is wrong is a different
 question, and coverage is silent on it.
 
 == Would a change be noticed: `--mutate` <ix-13-would-a-change-be-noticed>
@@ -117,8 +122,8 @@ killed. One that every case still passes has survived, and the report lists
 it. Nothing in the working tree is written, and the unmutated suites must pass
 first.
 
-The shop's CI mutates everything: fifty-six mutants, in about four minutes on four
-jobs. One declaration is enough to read.
+The shop's CI mutates everything: sixty-four mutants, in a little over a minute on
+four jobs. One declaration is enough to read.
 
 #lead-in[
 The fake payment processor, from chapter 6:
@@ -216,8 +221,10 @@ someone shows that it isn't.
 The report has two more counts. A mutant "not covered by any suite" is in a
 declaration no suite exercises, the same finding coverage makes, made
 declaration by declaration. An "invalid" mutant is one that couldn't be built
-and run, and it counts for nothing either way. The shop's report has two, both
-an `if` on a local `Bool` made `true`.
+and run, and it counts for nothing either way. The shop's report has three. One
+turns `which is Some(s) && s.matches("fake")` into an `||`, where `s` has no
+value to name. The other two make an `if` always `true`, and the TypeScript
+left behind doesn't type-check.
 
 == In the pipeline <ix-13-in-the-pipeline>
 
@@ -237,8 +244,8 @@ without changing the report.
 == What it costs <ix-13-what-it-costs>
 
 Coverage costs little: it is the ordinary run, with the runtime counting
-lines. Mutation costs a run of the affected suites per mutant. Fifty-six mutants
-is about four minutes for the shop, and a project ten times the size pays ten times
+lines. Mutation costs a run of the affected suites per mutant. Sixty-four mutants
+is a little over a minute for the shop, and a project ten times the size pays ten times
 as much, which is why `--changed` and `--only` exist.
 
 The larger cost is reading. Every survivor needs a decision, a case or an
