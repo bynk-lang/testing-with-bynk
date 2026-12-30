@@ -86,8 +86,8 @@ refused. This one repeats `cancelled_is_final`:
 )
 
 #compiler-message[
-[bynk.history.restates_invariant] Error: history property `an order is only
-cancelled after it was placed` merely re-checks a guarantee agent `Order`'s
+[bynk.history.restates_invariant] Error: history property `a cancelled order
+stays cancelled` merely re-checks a guarantee agent `Order`'s
 `invariant`/`transition` already enforces on every reached state \
 Note: a history property earns its keep by asserting a cross-step protocol,
 not by restating a per-state invariant
@@ -95,8 +95,8 @@ not by restating a per-state invariant
 
 The check compares the two as they are written, and it only knows the simple
 shapes. The last two transitions use an alternative and a pattern with a
-payload, so a property that repeats either is accepted, and is just as
-redundant.
+payload, so at #book-meta.bynk-version a property that repeats either is
+accepted (bynk-lang/bynk \#5745), and is just as redundant.
 
 That gives the rule for choosing. A claim that needs only `old` and `new`
 belongs on the agent, as a `transition`. A claim that needs to know which

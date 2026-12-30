@@ -1,0 +1,17 @@
+suite shop.orders
+
+// Each restates a transition, and must check clean until bynk-lang/bynk#5745
+// is fixed: chapter 11 says the checker accepts them.
+
+property "an order is only cancelled after it was placed" {
+	for all run: History[Order] {
+		expect run.all((s) => s.new.status is Cancelled implies s.old.status is Placed | Cancelled)
+	}
+}
+
+property "an order's line is fixed once it is opened" {
+	for all run: History[Order] {
+		expect run.all((s) => s.old.line is Some(_)
+			implies (s.new.line == s.old.line && s.new.owner == s.old.owner))
+	}
+}
