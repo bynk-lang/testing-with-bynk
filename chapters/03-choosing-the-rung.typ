@@ -218,7 +218,7 @@ On the `Order` agent, in `shop.orders`:
 #code-listing(
   [The order's transitions],
   source-between(
-    read(shop + "src/shop/orders.bynk"), "agent Order", last: "\t\t!(old.line is None) implies (new.line == old.line && new.owner == old.owner)",
+    read(shop + "src/shop/orders.bynk"), "agent Order", last: "\t\told.line is Some(_) implies (new.line == old.line && new.owner == old.owner)",
   ),
   lang: "bynk",
 )

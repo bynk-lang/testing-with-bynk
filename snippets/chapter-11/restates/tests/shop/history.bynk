@@ -1,8 +1,7 @@
 suite shop.orders
 
-property "an order is only cancelled after it was placed" {
+property "a cancelled order stays cancelled" {
 	for all run: History[Order] {
-		expect run.all((s) => (s.new.status is Cancelled && !(s.old.status is Cancelled))
-			implies s.old.status is Placed)
+		expect run.all((s) => s.old.status is Cancelled implies s.new.status is Cancelled)
 	}
 }

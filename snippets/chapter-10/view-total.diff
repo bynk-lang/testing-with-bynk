@@ -1,6 +1,6 @@
 --- a/src/shop/orders.bynk
 +++ b/src/shop/orders.bynk
-@@ -179,6 +179,7 @@
+@@ -171,6 +171,7 @@
  	sku: Sku,
  	qty: Quantity,
  	cents: Cents,
@@ -8,27 +8,21 @@
  }
  
  type StockRequest = {
-@@ -219,6 +220,7 @@
- 				sku: l.sku,
- 				qty: l.qty,
- 				cents: l.cents,
-+				total: l.qty * l.cents,
- 			})
- 		} else {
- 			None
-@@ -288,6 +290,7 @@
- 													sku: body.sku,
- 													qty: body.qty,
- 													cents: body.cents,
-+													total: t,
- 												})
- 											},
- 										}
-@@ -336,6 +339,7 @@
- 							sku: v.sku,
- 							qty: v.qty,
- 							cents: v.cents,
-+							total: v.qty * v.cents,
- 						})
- 					},
- 				}
+@@ -205,7 +206,7 @@
+ 		None
+ 	}
+ 	if owner == who {
+-		Some(OrderView { id, status: name(status), owner, sku, qty, cents })
++		Some(OrderView { id, status: name(status), owner, sku, qty, cents, total: qty * cents })
+ 	} else {
+ 		None
+ 	}
+@@ -253,7 +254,7 @@
+ 			customer: c.identity,
+ 		})
+ 		do Logger.info("placed order for \(t) cents").detach()
+-		Created(OrderView { id, status: "placed", owner: c.identity, sku, qty, cents })
++		Created(OrderView { id, status: "placed", owner: c.identity, sku, qty, cents, total: t })
+ 	}
+ 
+ 	on GET("/orders/:id") (id: OrderId) -> Effect[HttpResult[OrderView]] by c: Customer {

@@ -44,7 +44,7 @@ They are declared on the agent, as transitions:
   [The order's transitions],
   source-between(
     read(shop + "src/shop/orders.bynk"), "transition rejected_is_final:",
-    last: "\t\t!(old.line is None)",
+    last: "\t\told.line is Some(_)",
   ),
   lang: "bynk",
 )
@@ -75,7 +75,8 @@ runs of `Order`'s handlers, checked step by step. Each compared only a step's
 and checked only on the runs the runner happened to generate.
 
 #lead-in[
-With the transitions declared, Bynk refuses the property:
+With the transitions declared, a property that says one of them again is
+refused. This one repeats `cancelled_is_final`:
 ]
 
 #code-listing(
@@ -91,6 +92,11 @@ cancelled after it was placed` merely re-checks a guarantee agent `Order`'s
 Note: a history property earns its keep by asserting a cross-step protocol,
 not by restating a per-state invariant
 ]
+
+The check compares the two as they are written, and it only knows the simple
+shapes. The last two transitions use an alternative and a pattern with a
+payload, so a property that repeats either is accepted, and is just as
+redundant.
 
 That gives the rule for choosing. A claim that needs only `old` and `new`
 belongs on the agent, as a `transition`. A claim that needs to know which

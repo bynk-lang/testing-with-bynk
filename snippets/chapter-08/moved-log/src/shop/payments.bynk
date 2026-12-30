@@ -36,11 +36,7 @@ opaque and cannot be matched against a literal, so it is compared with
 provides Processor = CardProcessor given Gateway, Secrets {
 	fn charge(reference: String, cents: Int) -> Effect[Result[String, PayError]] {
 		let which <- Secrets.get("PAYMENTS_PROCESSOR")
-		let fake = match which {
-			Some(s) => s.matches("fake"),
-			None => false,
-		}
-		if fake {
+		if which is Some(s) && s.matches("fake") {
 			fakeCharge(reference, cents)
 		} else {
 			let r <- Gateway.authorise(reference, cents)
@@ -114,14 +110,10 @@ agent Payment {
 		if seen {
 			Ok(status)
 		} else {
-			match after(status, n.event) {
-				None => Err(Unexpected),
-				Some(next) => {
-					let _ <- notices.append(n)
-					status := next
-					Ok(next)
-				},
-			}
+			let Some(next) = after(status, n.event) else { Err(Unexpected) }
+			do notices.append(n)
+			status := next
+			Ok(next)
 		}
 	}
 
@@ -197,16 +189,16 @@ service authorise {
 		let r <- Processor.charge(reference, amount).within(chargeFor())
 		match r {
 			Ok(Ok(id)) => {
-				let _ <- Payment(id).authorised(reference, amount)
+				do Payment(id).authorised(reference, amount)
 				Ok(id)
 			},
 			Ok(Err(PayError.Declined)) => Err(PayError.Declined),
 			Ok(Err(PayError.Unavailable)) => {
-				let _ <- Logger.error("charge for \(reference) failed: processor unavailable")
+				do Logger.error("charge for \(reference) failed: processor unavailable")
 				Err(PayError.Unavailable)
 			},
 			Err(_) => {
-				let _ <- Logger.error("charge for \(reference) failed: processor timed out")
+				do Logger.error("charge for \(reference) failed: processor timed out")
 				Err(PayError.Unavailable)
 			},
 		}

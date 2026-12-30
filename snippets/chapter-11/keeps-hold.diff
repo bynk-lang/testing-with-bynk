@@ -1,14 +1,10 @@
 --- a/src/shop/inventory.bynk
 +++ b/src/shop/inventory.bynk
-@@ -105,10 +105,7 @@
- 		let held <- holds.get(orderRef(order))
- 		match held {
- 			None => Err(NoHold),
--			Some(_) => {
--				let _ <- holds.remove(orderRef(order))
--				Ok(())
--			},
-+			Some(_) => Ok(()),
- 		}
+@@ -93,7 +93,6 @@
+ 
+ 	on call commit(order: OrderId) -> Effect[Result[(), HoldError]] {
+ 		let Some(_) <- holds.get(orderRef(order)) else { Err(NoHold) }
+-		do holds.remove(orderRef(order))
+ 		Ok(())
  	}
  

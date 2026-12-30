@@ -1,14 +1,13 @@
 --- a/src/shop/orders.bynk
 +++ b/src/shop/orders.bynk
-@@ -246,10 +246,9 @@
- 								Conflict("out of stock")
- 							},
- 							Ok(_) => {
--								let paid <- Pay.authorise(id, t)
-+								let paid <- Pay.authorise(id, body.cents)
- 								match paid {
- 									Err(why) => {
--										let _ <- Stock.release(body.sku, id)
- 										let _ <- Order(id).reject()
- 										match why {
- 											Declined => UnprocessableEntity("payment declined"),
+@@ -226,9 +226,8 @@
+ 			do Order(id).reject()
+ 			Conflict("out of stock")
+ 		}
+-		let Ok(_) <- Pay.authorise(id, t) else match {
++		let Ok(_) <- Pay.authorise(id, cents) else match {
+ 			Err(why) => {
+-				let _ <- Stock.release(sku, id)
+ 				do Order(id).reject()
+ 				match why {
+ 					Declined => UnprocessableEntity("payment declined"),
