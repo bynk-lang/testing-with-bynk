@@ -1,38 +1,18 @@
 #import "../metadata.typ": book-meta
 
-// The first table lists every bynk-lang/bynk issue the chapters cite: the
-// ones still open at the pinned release. The second, after the
-// `found-while-drafting` mark, lists issues writing the book found that are
-// now fixed; the chapters describe the fixed behaviour and cite none of them.
+// Before the `found-while-drafting` mark goes a table of every bynk-lang/bynk
+// issue the chapters cite: the ones still open at the pinned release. There are
+// none at present, so there is no table. The table after the mark lists issues
+// writing the book found that are now fixed; the chapters describe the fixed
+// behaviour and cite none of them.
 // scripts/check-book-issues.sh keeps both in step with the chapters; check
 // each state with `gh api repos/bynk-lang/bynk/issues/N`.
 
 = Appendix: Issues <issues-cited>
 
 Where Bynk doesn't yet do what a chapter describes, the chapter says so where
-it matters, with the issue in `bynk-lang/bynk` that tracks it. These are open
-at #book-meta.bynk-version, checked on 30 December 2026:
-
-#figure(
-  block(width: 100%)[
-    #set text(size: 8.7pt, hyphenate: false)
-    #set par(justify: false, leading: 0.6em, first-line-indent: 0pt)
-    #table(
-      columns: (0.5fr, 2.6fr, 0.6fr, 0.5fr),
-      inset: (x: 0.55em, y: 0.52em),
-      stroke: (x, y) => if y == 0 { (bottom: 0.8pt + rgb("#4b44d6")) } else { none },
-      table.header(
-        text(weight: "semibold")[Issue],
-        text(weight: "semibold")[What it tracks],
-        text(weight: "semibold")[Chapters],
-        text(weight: "semibold")[State],
-      ),
-      [5745], [`bynk.history.restates_invariant` misses a property that restates a transition written with an alternative or a payload pattern.], [11], [Open],
-      [5746], [`--mutate` makes mutants that can never be built, and reports them as invalid.], [13], [Open],
-    )
-  ],
-  caption: [Issues the chapters cite, open at the pinned release.],
-)
+it matters, with the issue in `bynk-lang/bynk` that tracks it. At
+#book-meta.bynk-version, checked on 2 January 2027, no chapter needs to.
 
 The book was drafted before Bynk 1.0 partly to find places where Bynk didn't
 yet do what a chapter needs, and writing it found many. The ones below
@@ -88,6 +68,8 @@ chapter each would have changed:
       [5281], [`--coverage` doesn't count lines that run inside a `system` case's in-process Workers.], [13], [0.940.0],
       [5438], [A comparison or `?` failure prints a record as JSON, where an observation failure prints it as Bynk would.], [2], [1.0.0],
       [5437], [`Val` of a record with a `File` field leaves the file's bytes undefined, so `--smoke` faults on a `@multipart` route.], [14], [1.0.0],
+      [5745], [`bynk.history.restates_invariant` misses a property that restates a transition written with an alternative or a payload pattern.], [11], [1.6.0],
+      [5746], [`--mutate` makes mutants that can never be built, and reports them as invalid.], [13], [1.6.0],
     )
   ],
   caption: [Issues found while writing the book, and fixed before it was finished.],

@@ -89,7 +89,7 @@ the point.
 And a person keeps the book honest about the toolchain. This draft was checked
 against Bynk #book-meta.bynk-version, and the appendix of issues lists what
 the chapters found it couldn't yet do. Most were found by writing the book,
-and nearly all were fixed before it was finished. When the pin moves, the gates in
+and all were fixed before it was finished. When the pin moves, the gates in
 this repository rerun every listing and every transcript against the new
 release, and the chapters change where the runs do. A green run of those gates
 proves the same narrow thing as the shop's: that the book says what Bynk did,

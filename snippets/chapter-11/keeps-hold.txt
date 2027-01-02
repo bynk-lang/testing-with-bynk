@@ -21,7 +21,6 @@ shop.inventory:
   ✓ a delivery that arrives twice is stocked once
   ✓ the last unit can be reserved and sold, leaving none
   ✓ a hold made at the cutoff itself is not yet stale
-InvariantViolation Inventory.available_non_negative { agent: 'Inventory', invariant: 'available_non_negative' }
   ✓ a record with negative stock cannot be committed onwards
   ✓ only a reservation takes stock out of what is available
   ✓ only a restock, a delivery or a release puts stock back
