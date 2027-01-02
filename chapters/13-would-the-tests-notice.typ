@@ -123,7 +123,7 @@ killed. One that every case still passes has survived, and the report lists
 it. Nothing in the working tree is written, and the unmutated suites must pass
 first.
 
-The shop's CI mutates everything: sixty-four mutants, in a little over a minute on
+The shop's CI mutates everything: sixty-three mutants, in a little over a minute on
 four jobs. One declaration is enough to read.
 
 #lead-in[
@@ -222,11 +222,10 @@ someone shows that it isn't.
 The report has two more counts. A mutant "not covered by any suite" is in a
 declaration no suite exercises, the same finding coverage makes, made
 declaration by declaration. An "invalid" mutant is one that couldn't be built
-and run, and it counts for nothing either way. The shop's report has three. One
-turns `which is Some(s) && s.matches("fake")` into an `||`, where `s` has no
-value to name. The other two make an `if` always `true`, and the TypeScript
-left behind doesn't type-check. No suite could kill any of them, so they are
-the tool's to fix and not the shop's (bynk-lang/bynk \#5746).
+and run, and it counts for nothing either way. The shop's report has none of
+either. Bynk doesn't make a mutant it can tell would never build: turning
+`which is Some(s) && s.matches("fake")` into an `||` would leave `s` with no
+value to name, so that change isn't among the sixty-three.
 
 == In the pipeline <ix-13-in-the-pipeline>
 
@@ -246,7 +245,7 @@ without changing the report.
 == What it costs <ix-13-what-it-costs>
 
 Coverage costs little: it is the ordinary run, with the runtime counting
-lines. Mutation costs a run of the affected suites per mutant. Sixty-four mutants
+lines. Mutation costs a run of the affected suites per mutant. Sixty-three mutants
 is a little over a minute for the shop, and a project ten times the size pays ten times
 as much, which is why `--changed` and `--only` exist.
 

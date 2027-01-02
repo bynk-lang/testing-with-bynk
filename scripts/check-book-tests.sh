@@ -74,14 +74,15 @@ runs_of() {
     "$TRANSCRIPTS"
 }
 
-# What `bynk test` printed, without Node's SQLite warning, from its
+# What `bynk test` printed, without Node's SQLite warning or the runtime's fault
+# log (both stderr, see below), from its
 # `Running tests...` line (or all of it, if $2 is set).
 run_part() {
   if [ -n "${2:-}" ]; then
     printf '%s\n' "$1"
   else
     printf '%s\n' "$1" | sed -n '/^Running tests\.\.\.$/,$p'
-  fi | grep -vE '^\(node:[0-9]+\) ExperimentalWarning: SQLite is an experimental feature|^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)$'
+  fi | grep -vE '^\(node:[0-9]+\) ExperimentalWarning: SQLite is an experimental feature|^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)$|^InvariantViolation [^ ]+ \{.*\}$'
 }
 
 # Whether the project's quoted run is one that is meant to fail.
@@ -141,8 +142,11 @@ while IFS= read -r toml; do
   # `system` case reaches the local SQLite. It is not
   # the compiler's output and it differs on every run, so leave it out of what
   # the quoted transcripts are compared with.
+  # The runtime logs each `InvariantViolation` on stderr too, even one a case
+  # expects, so where it lands among the report's lines varies. Leave it out as
+  # well; the report itself says which cases failed and why.
   run="$(printf '%s\n' "$out" | sed -n '/^Running tests\.\.\.$/,$p' |
-    grep -vE '^\(node:[0-9]+\) ExperimentalWarning: SQLite is an experimental feature|^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)$')"
+    grep -vE '^\(node:[0-9]+\) ExperimentalWarning: SQLite is an experimental feature|^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)$|^InvariantViolation [^ ]+ \{.*\}$')"
   summary="$(printf '%s\n' "$run" | grep -E '^[0-9]+ passed, [0-9]+ failed\.$' | tail -n 1)"
 
   problem=""

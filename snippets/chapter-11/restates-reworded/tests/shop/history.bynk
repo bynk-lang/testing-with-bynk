@@ -1,0 +1,10 @@
+suite shop.orders
+
+// Restates `cancelled_only_once_placed` with its alternatives the other way
+// round. Chapter 11 says the checker accepts it, so it must check clean.
+
+property "an order is only cancelled after it was placed" {
+	for all run: History[Order] {
+		expect run.all((s) => s.new.status is Cancelled implies s.old.status is Cancelled | Placed)
+	}
+}

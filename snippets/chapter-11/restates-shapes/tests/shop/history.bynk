@@ -1,7 +1,7 @@
 suite shop.orders
 
-// Each restates a transition, and must check clean until bynk-lang/bynk#5745
-// is fixed: chapter 11 says the checker accepts them.
+// Each restates a transition as it is written, one with an alternative and one
+// with a payload pattern. Chapter 11 says the checker refuses both.
 
 property "an order is only cancelled after it was placed" {
 	for all run: History[Order] {
